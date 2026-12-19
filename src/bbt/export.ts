@@ -42,7 +42,10 @@ async function processNote(
   note: any,
   importDate: moment.Moment,
   database: DatabaseWithPort,
-  cslStyle?: string
+  cslStyle: string | undefined,
+  activePath: Set<string>,
+  canExpandRelations: boolean,
+  parentIdentityKnown: boolean
 ) {
   if (note.note) {
     note.note = htmlToMarkdown(
@@ -56,13 +59,38 @@ async function processNote(
     note.dateModified = moment(note.dateModified);
   }
   note.desktopURI = getLocalURI('select', note.uri);
-  note.relations = await getRelations(
-    note,
-    citeKey.library,
-    importDate,
-    database,
-    cslStyle
+  const relationURIs = normalizeRelationURIs(note);
+  const identityAliases = getItemIdentityAliases(note);
+  const alreadyActive = identityAliases.some((identity) =>
+    activePath.has(identity)
   );
+
+  if (!canExpandRelations || !identityAliases.length || alreadyActive) {
+    if (
+      relationURIs.length &&
+      (!parentIdentityKnown || !identityAliases.length)
+    ) {
+      console.warn(
+        'Zotero Integration: relationship expansion skipped because item identity is unavailable or ambiguous',
+        note.uri
+      );
+    }
+    return;
+  }
+
+  identityAliases.forEach((identity) => activePath.add(identity));
+  try {
+    note.relations = await getRelations(
+      note,
+      citeKey.library,
+      importDate,
+      database,
+      cslStyle,
+      activePath
+    );
+  } finally {
+    identityAliases.forEach((identity) => activePath.delete(identity));
+  }
 }
 
 function processAttachment(attachment: any) {
@@ -137,7 +165,7 @@ function convertNativeAnnotation(
 
   if (annotation.annotationPosition) {
     if (annotation.annotationPosition.pageIndex) {
-      annot.page = annotation.annotationPosition.pageIndex + 1
+      annot.page = annotation.annotationPosition.pageIndex + 1;
     }
 
     if (annotation.annotationPosition.rects) {
@@ -234,32 +262,185 @@ function concatAnnotations(annots: Array<Record<string, any>>) {
   return output;
 }
 
+/**
+ * Return normalized, library-safe identities for an item. When both forms are
+ * present, both aliases are tracked so a URI-only representation and a
+ * composite representation of the same record can still meet on the path.
+ */
+function parseZoteroItemURI(rawURI: unknown) {
+  if (typeof rawURI !== 'string' || !rawURI.trim()) return null;
+  try {
+    const uri = new URL(rawURI.trim());
+    const segments = uri.pathname.split('/').filter(Boolean);
+    const isZoteroHost =
+      uri.hostname.toLowerCase() === 'zotero.org' ||
+      uri.hostname.toLowerCase() === 'www.zotero.org';
+    const hasItemPath =
+      segments.length === 4 &&
+      (segments[0] === 'users' || segments[0] === 'groups') &&
+      segments[1].length > 0 &&
+      segments[2] === 'items' &&
+      segments[3].length > 0;
+
+    if (isZoteroHost && hasItemPath && !uri.search && !uri.hash) {
+      return {
+        alias: `uri:zotero.org${uri.pathname.replace(/\/$/, '')}`,
+        itemKey: segments[3],
+        libraryURI: `${segments[0]}/${segments[1]}`,
+      };
+    }
+  } catch {
+    // A malformed or non-Zotero URI cannot be used as a stable identity.
+  }
+  return null;
+}
+
+function getItemIdentityAliases(
+  item: any,
+  fallbackLibraryID?: number,
+  relationURIHint?: string
+): string[] {
+  if (!item) return [];
+
+  const aliases = new Set<string>();
+  const itemURI = parseZoteroItemURI(item.uri);
+  const hintedURI = parseZoteroItemURI(relationURIHint);
+  if (
+    (item.uri !== undefined && item.uri !== null && !itemURI) ||
+    (relationURIHint !== undefined && relationURIHint !== null && !hintedURI)
+  ) {
+    return [];
+  }
+  const uriIdentity = itemURI ?? hintedURI;
+  if (uriIdentity) aliases.add(uriIdentity.alias);
+
+  const itemKeyField =
+    typeof item.itemKey === 'string' ? item.itemKey.trim() : '';
+  const uriItemKey = uriIdentity?.itemKey;
+  const itemKey = itemKeyField || uriItemKey || '';
+  const ownLibraryID = item.libraryID;
+  if (
+    ownLibraryID !== undefined &&
+    (typeof ownLibraryID !== 'number' ||
+      !Number.isSafeInteger(ownLibraryID) ||
+      ownLibraryID <= 0 ||
+      (fallbackLibraryID !== undefined && ownLibraryID !== fallbackLibraryID))
+  ) {
+    return [];
+  }
+  const libraryID =
+    typeof ownLibraryID === 'number' && Number.isSafeInteger(ownLibraryID)
+      ? ownLibraryID
+      : fallbackLibraryID;
+  const validLibraryID = Number.isSafeInteger(libraryID) && libraryID > 0;
+
+  if (
+    (uriItemKey && itemKeyField && uriItemKey !== itemKeyField) ||
+    (itemURI && hintedURI && itemURI.alias !== hintedURI.alias)
+  ) {
+    // Conflicting identifiers are ambiguous; do not let either alias mask it.
+    return [];
+  }
+
+  if (validLibraryID && itemKey) {
+    aliases.add(`library-item:${libraryID}:${itemKey}`);
+  }
+
+  return [...aliases];
+}
+
+function normalizeRelationURIs(item: any): string[] {
+  if (!item.relations) return [];
+  if (Array.isArray(item.relations)) return item.relations;
+
+  const relations: string[] = [];
+  for (const value of Object.values(item.relations)) {
+    if (Array.isArray(value)) relations.push(...(value as string[]));
+  }
+  item.relations = relations;
+  return relations;
+}
+
 async function getRelations(
   item: any,
   libraryID: any,
   importDate: moment.Moment,
   database: DatabaseWithPort,
-  cslStyle?: string
+  cslStyle: string | undefined,
+  activePath: Set<string>
 ) {
-  if (item.relations && !Array.isArray(item.relations)) {
-    const relations: string[] = [];
-    for (const val of Object.values(item.relations)) {
-      if (Array.isArray(val)) relations.push(...val);
-    }
-    item.relations = relations;
+  const relationURIs = normalizeRelationURIs(item);
+  if (!relationURIs.length) return [];
+
+  if (
+    typeof libraryID !== 'number' ||
+    !Number.isSafeInteger(libraryID) ||
+    libraryID <= 0
+  ) {
+    console.warn(
+      'Zotero Integration: relationship lookup skipped because library identity is unavailable',
+      item?.uri
+    );
+    return relationURIs;
   }
-  if (!item.relations?.length) return [];
+
+  // getItemJSONFromRelations uses the caller's internal library ID for every
+  // lookup and indexes intermediate results by item key. Expand only URI
+  // references whose remote library namespace matches the current item.
+  // URI group IDs are not Zotero's internal library IDs and are never inferred.
+  const currentURI = parseZoteroItemURI(item?.uri);
+  const relationIdentities = relationURIs.map(parseZoteroItemURI);
+  if (
+    !currentURI ||
+    relationIdentities.some(
+      (identity) => !identity || identity.libraryURI !== currentURI.libraryURI
+    )
+  ) {
+    console.warn(
+      'Zotero Integration: relationship expansion skipped because its library association is unavailable or ambiguous',
+      item?.uri
+    );
+    return relationURIs;
+  }
 
   const relatedItems = await getItemJSONFromRelations(
     libraryID,
-    item.relations,
+    relationURIs,
     database
   );
 
-  for (const related of relatedItems) {
-    if (getCiteKeyFromAny(related)) {
-      await processItem(related, importDate, database, cslStyle, true);
+  if (!Array.isArray(relatedItems)) {
+    throw new Error('Zotero returned invalid related-item data.');
+  }
+
+  for (let index = 0; index < relatedItems.length; index++) {
+    const related = relatedItems[index];
+    if (!getCiteKeyFromAny(related)) continue;
+
+    const identityAliases = getItemIdentityAliases(
+      related,
+      libraryID,
+      relationURIs[index]
+    );
+    if (!identityAliases.length) {
+      console.warn(
+        'Zotero Integration: related item was not expanded because its identity is unavailable or ambiguous',
+        related?.uri
+      );
+      relatedItems[index] = { uri: relationURIs[index] };
+      continue;
     }
+
+    await processItem(
+      related,
+      importDate,
+      database,
+      cslStyle,
+      true,
+      activePath,
+      libraryID,
+      identityAliases
+    );
   }
 
   return relatedItems;
@@ -270,75 +451,132 @@ async function processItem(
   importDate: moment.Moment,
   database: DatabaseWithPort,
   cslStyle?: string,
-  skipRelations?: boolean
+  skipRelations?: boolean,
+  activePath: Set<string> = new Set(),
+  traversalLibraryID?: number,
+  resolvedIdentityAliases?: string[]
 ) {
   const citekey = getCiteKeyFromAny(item);
-  item.importDate = importDate;
-  // legacy
-  item.exportDate = importDate;
-  item.desktopURI =
-    item.select || getLocalURI('select', item.uri, item.itemKey);
+  const identityLibraryID =
+    typeof item?.libraryID === 'number'
+      ? item.libraryID
+      : citekey?.library ?? traversalLibraryID;
+  const resolvedCiteKey = citekey
+    ? { ...citekey, library: citekey.library ?? identityLibraryID }
+    : null;
+  const identityAliases =
+    resolvedIdentityAliases ?? getItemIdentityAliases(item, identityLibraryID);
+  const alreadyActive = identityAliases.some((identity) =>
+    activePath.has(identity)
+  );
+  const canExpandRelations = identityAliases.length > 0 && !alreadyActive;
 
-  if (item.accessDate) {
-    item.accessDate = moment(item.accessDate);
-  }
-
-  if (item.dateAdded) {
-    item.dateAdded = moment(item.dateAdded);
-  }
-
-  if (item.dateModified) {
-    item.dateModified = moment(item.dateModified);
-  }
-
-  if (citekey) {
-    if (!item.citekey) {
-      item.citekey = citekey.key;
-    }
-
-    if (!item.citationKey) {
-      item.citationKey = citekey.key;
-    }
-
-    try {
-      item.date = await getIssueDateFromCiteKey(citekey, database);
-    } catch {
-      // We don't particularly care about this
-    }
-
-    try {
-      item.collections = await getCollectionFromCiteKey(citekey, database);
-    } catch {
-      // We don't particularly care about this
-    }
-
-    try {
-      item.bibliography = await getBibFromCiteKey(citekey, database, cslStyle);
-    } catch {
-      item.bibliography = 'Error generating bibliography';
+  if (!identityAliases.length) {
+    if (normalizeRelationURIs(item).length) {
+      console.warn(
+        'Zotero Integration: relationship expansion skipped because item identity is unavailable or ambiguous',
+        item?.uri
+      );
     }
   }
 
-  if (item.notes) {
-    for (const note of item.notes) {
-      await processNote(citekey, note, importDate, database, cslStyle);
-    }
+  if (canExpandRelations) {
+    identityAliases.forEach((identity) => activePath.add(identity));
   }
+  try {
+    item.importDate = importDate;
+    // legacy
+    item.exportDate = importDate;
+    item.desktopURI =
+      item.select || getLocalURI('select', item.uri, item.itemKey);
 
-  if (item.attachments) {
-    for (const attachment of item.attachments) {
-      processAttachment(attachment);
+    if (item.accessDate) {
+      item.accessDate = moment(item.accessDate);
     }
-  }
 
-  if (!skipRelations) {
-    item.relations = await getRelations(
-      item,
-      item.libraryID,
-      importDate,
-      database,
-      cslStyle
-    );
+    if (item.dateAdded) {
+      item.dateAdded = moment(item.dateAdded);
+    }
+
+    if (item.dateModified) {
+      item.dateModified = moment(item.dateModified);
+    }
+
+    if (resolvedCiteKey) {
+      if (!item.citekey) {
+        item.citekey = resolvedCiteKey.key;
+      }
+
+      if (!item.citationKey) {
+        item.citationKey = resolvedCiteKey.key;
+      }
+
+      try {
+        item.date = await getIssueDateFromCiteKey(resolvedCiteKey, database);
+      } catch {
+        // We don't particularly care about this
+      }
+
+      try {
+        item.collections = await getCollectionFromCiteKey(
+          resolvedCiteKey,
+          database
+        );
+      } catch {
+        // We don't particularly care about this
+      }
+
+      try {
+        item.bibliography = await getBibFromCiteKey(
+          resolvedCiteKey,
+          database,
+          cslStyle
+        );
+      } catch {
+        item.bibliography = 'Error generating bibliography';
+      }
+    }
+
+    if (item.notes) {
+      for (const note of item.notes) {
+        if (!resolvedCiteKey) continue;
+        await processNote(
+          resolvedCiteKey,
+          note,
+          importDate,
+          database,
+          cslStyle,
+          activePath,
+          canExpandRelations,
+          identityAliases.length > 0
+        );
+      }
+    }
+
+    if (item.attachments) {
+      for (const attachment of item.attachments) {
+        processAttachment(attachment);
+      }
+    }
+
+    if (!skipRelations) {
+      if (canExpandRelations) {
+        item.relations = await getRelations(
+          item,
+          identityLibraryID,
+          importDate,
+          database,
+          cslStyle,
+          activePath
+        );
+      } else {
+        normalizeRelationURIs(item);
+      }
+    }
+  } finally {
+    if (canExpandRelations) {
+      identityAliases.forEach((identity) => activePath.delete(identity));
+    }
   }
 }
 
@@ -579,9 +817,8 @@ async function getTemplateData(
   item: any,
   lastImportDate: moment.Moment
 ) {
-  const firstAnnots = item.attachments.find(
-    (a: any) => a.annotations?.length
-  );
+  const attachments = Array.isArray(item.attachments) ? item.attachments : [];
+  const firstAnnots = attachments.find((a: any) => a.annotations?.length);
 
   item.annotations = firstAnnots?.annotations ?? [];
   item.lastImportDate = lastImportDate;
@@ -589,6 +826,79 @@ async function getTemplateData(
   item.isFirstImport = lastImportDate.valueOf() === 0;
 
   return await applyBasicTemplates(markdownPath, item);
+}
+
+function getRequiredLibraryID(citeKeys: CiteKey[]): number | null {
+  const libraries = citeKeys.map((citeKey) => citeKey.library);
+  if (
+    libraries.some(
+      (libraryID) =>
+        typeof libraryID !== 'number' ||
+        !Number.isSafeInteger(libraryID) ||
+        libraryID <= 0
+    )
+  ) {
+    return null;
+  }
+
+  const [libraryID, ...otherLibraries] = libraries;
+  if (typeof libraryID !== 'number') return null;
+  if (otherLibraries.some((other) => other !== libraryID)) return null;
+  return libraryID;
+}
+
+function validateRootItemData(
+  citeKeys: CiteKey[],
+  itemData: unknown,
+  requestedLibraryID: number
+): string | null {
+  if (!Array.isArray(itemData)) {
+    return 'Zotero did not return a valid item list.';
+  }
+  if (!itemData.length) {
+    return `Zotero returned no item data for: ${citeKeys
+      .map((citeKey) => citeKey.key)
+      .join(', ')}.`;
+  }
+
+  const remaining = new Map<string, number>();
+  for (const citeKey of citeKeys) {
+    remaining.set(citeKey.key, (remaining.get(citeKey.key) ?? 0) + 1);
+  }
+
+  for (const item of itemData) {
+    const citeKey = getCiteKeyFromAny(item);
+    const count = citeKey ? remaining.get(citeKey.key) ?? 0 : 0;
+    if (!citeKey || !count) {
+      return 'Zotero returned incomplete or unexpected bibliographic data.';
+    }
+    if (
+      item?.libraryID !== undefined &&
+      (typeof item.libraryID !== 'number' ||
+        !Number.isSafeInteger(item.libraryID) ||
+        item.libraryID <= 0 ||
+        item.libraryID !== requestedLibraryID)
+    ) {
+      return 'Zotero returned an item associated with a different or invalid library.';
+    }
+    // The item.citationkey request below is constrained to requestedLibraryID.
+    // When the returned record omits libraryID, that retrieval contract safely
+    // supplies the identity; this does not fall back to a personal-library ID.
+    if (count === 1) remaining.delete(citeKey.key);
+    else remaining.set(citeKey.key, count - 1);
+  }
+
+  if (remaining.size) {
+    return `Zotero returned data for only some selected items: ${[
+      ...remaining.keys(),
+    ].join(', ')}.`;
+  }
+
+  return null;
+}
+
+function showImportDataError(message: string) {
+  new Notice(`${message} No reference notes were changed.`, 10000);
 }
 
 export async function exportToMarkdown(
@@ -605,13 +915,31 @@ export async function exportToMarkdown(
     : await getCiteKeys(database);
   if (!citeKeys.length) return [];
 
-  const libraryID = citeKeys[0].library;
-  let itemData: any;
+  const libraryID = getRequiredLibraryID(citeKeys);
+  if (libraryID === null) {
+    showImportDataError(
+      'Cannot determine one Zotero library for the selected items. Select items from a single library and try again.'
+    );
+    return [];
+  }
+
+  let itemData: unknown;
   try {
     itemData = await getItemJSONFromCiteKeys(citeKeys, database, libraryID);
   } catch (e) {
+    console.error(e);
+    showImportDataError(
+      `Unable to retrieve selected items from Zotero: ${e.message}`
+    );
     return [];
   }
+
+  const itemDataError = validateRootItemData(citeKeys, itemData, libraryID);
+  if (itemDataError) {
+    showImportDataError(itemDataError);
+    return [];
+  }
+  const rootItems = itemData as any[];
 
   // Variable to store the paths of the markdown files that will be created on import.
   // This is an array of an interface defined by a citekey and a path.
@@ -619,8 +947,24 @@ export async function exportToMarkdown(
   // Further down below, when the Markdown file path has been sanitized, we associate the path to the key.
   const createdOrUpdatedMarkdownFiles: string[] = [];
 
-  for (const item of itemData) {
-    await processItem(item, importDate, database, exportFormat.cslStyle);
+  try {
+    for (const item of rootItems) {
+      await processItem(
+        item,
+        importDate,
+        database,
+        exportFormat.cslStyle,
+        false,
+        new Set(),
+        libraryID
+      );
+    }
+  } catch (e) {
+    console.error(e);
+    showImportDataError(
+      `Unable to process selected Zotero relationship data: ${e.message}`
+    );
+    return [];
   }
 
   const vaultRoot = getVaultRoot();
@@ -674,9 +1018,9 @@ export async function exportToMarkdown(
     );
   };
 
-  for (let i = 0, len = itemData.length; i < len; i++) {
-    const item = itemData[i];
-    const attachments = item.attachments as any[];
+  for (let i = 0, len = rootItems.length; i < len; i++) {
+    const item = rootItems[i];
+    const attachments = Array.isArray(item.attachments) ? item.attachments : [];
     const attachmentData = await getAttachmentData(item, database);
 
     if (!attachments.length) {
@@ -837,27 +1181,53 @@ export async function renderCiteTemplate(params: RenderCiteTemplateParams) {
 
   if (!citeKeys.length) return null;
 
-  const libraryID = citeKeys[0].library;
+  const libraryID = getRequiredLibraryID(citeKeys);
+  if (libraryID === null) {
+    showImportDataError(
+      'Cannot determine one Zotero library for the selected items. Select items from a single library and try again.'
+    );
+    return null;
+  }
   let itemData: any[];
   try {
     itemData = await getItemJSONFromCiteKeys(citeKeys, database, libraryID);
   } catch (e) {
+    console.error(e);
+    showImportDataError(
+      `Unable to retrieve selected items from Zotero: ${e.message}`
+    );
     return null;
   }
 
-  if (itemData.length === 0) {
+  const itemDataError = validateRootItemData(citeKeys, itemData, libraryID);
+  if (itemDataError) {
+    showImportDataError(itemDataError);
     return null;
   }
 
   const output: string[] = [];
 
   for (const item of itemData) {
-    await processItem(item, importDate, database, format.cslStyle);
+    try {
+      await processItem(
+        item,
+        importDate,
+        database,
+        format.cslStyle,
+        false,
+        new Set(),
+        libraryID
+      );
+    } catch (e) {
+      console.error(e);
+      showImportDataError(
+        `Unable to process selected Zotero relationship data: ${e.message}`
+      );
+      return null;
+    }
 
-    const attachments = (item.attachments as any[]) || [];
-    const firstAnnots = item.attachments.find(
-      (a: any) => a.annotations?.length
-    );
+    const attachments = Array.isArray(item.attachments) ? item.attachments : [];
+    const firstAnnots = attachments.find((a: any) => a.annotations?.length);
 
     const templateData = {
       attachment: firstAnnots || attachments.length ? attachments[0] : null,
@@ -891,11 +1261,27 @@ export async function dataExplorerPrompt(settings: ZoteroConnectorSettings) {
 
   if (!citeKeys.length) return null;
 
-  const libraryID = citeKeys[0].library;
+  const libraryID = getRequiredLibraryID(citeKeys);
+  if (libraryID === null) {
+    showImportDataError(
+      'Cannot determine one Zotero library for the selected items. Select items from a single library and try again.'
+    );
+    return null;
+  }
   let itemData: any;
   try {
     itemData = await getItemJSONFromCiteKeys(citeKeys, database, libraryID);
   } catch (e) {
+    console.error(e);
+    showImportDataError(
+      `Unable to retrieve selected items from Zotero: ${e.message}`
+    );
+    return null;
+  }
+
+  const itemDataError = validateRootItemData(citeKeys, itemData, libraryID);
+  if (itemDataError) {
+    showImportDataError(itemDataError);
     return null;
   }
 
@@ -904,9 +1290,25 @@ export async function dataExplorerPrompt(settings: ZoteroConnectorSettings) {
   const vaultRoot = getVaultRoot();
 
   for (const item of itemData) {
-    await processItem(item, importDate, database, style);
+    try {
+      await processItem(
+        item,
+        importDate,
+        database,
+        style,
+        false,
+        new Set(),
+        libraryID
+      );
+    } catch (e) {
+      console.error(e);
+      showImportDataError(
+        `Unable to process selected Zotero relationship data: ${e.message}`
+      );
+      return null;
+    }
 
-    const attachments = item.attachments;
+    const attachments = Array.isArray(item.attachments) ? item.attachments : [];
     const attachmentData = await getAttachmentData(item, database);
 
     for (const attachment of attachments) {

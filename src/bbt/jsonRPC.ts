@@ -569,46 +569,50 @@ export async function getCiteKeyExport(
   groupId: string,
   groupName: string
 ) {
-  const qid = Symbol();
   try {
-    await ZQueue.wait(qid);
-    const res = await request({
-      method: 'GET',
-      url: `http://127.0.0.1:${getPort(
-        database.database,
-        database.port
-      )}/better-bibtex/export/library?/${groupId}/${groupName}.${translatorId}`,
-      headers: defaultHeaders,
+    return await ZQueue.run(async () => {
+      const res = await request({
+        method: 'GET',
+        url: `http://127.0.0.1:${getPort(
+          database.database,
+          database.port
+        )}/better-bibtex/export/library?/${groupId}/${groupName}.${translatorId}`,
+        headers: defaultHeaders,
+      });
+
+      const entries = JSON.parse(res);
+
+      return Array.isArray(entries)
+        ? entries
+            .map((e) => {
+              const out: Record<string, any> = {
+                libraryID: Number(groupId),
+              };
+
+              if (e['citation-key']) {
+                out.citekey = e['citation-key'];
+              } else {
+                return null;
+              }
+
+              if (e['title']) {
+                out.title = e['title'];
+              } else {
+                return null;
+              }
+
+              return out as {
+                libraryID: number;
+                citekey: string;
+                title: string;
+              };
+            })
+            .filter((k) => !!k)
+        : null;
     });
-    ZQueue.end(qid);
-
-    const entries = JSON.parse(res);
-
-    return Array.isArray(entries)
-      ? entries
-          .map((e) => {
-            const out: Record<string, any> = {
-              libraryID: Number(groupId),
-            };
-
-            if (e['citation-key']) {
-              out.citekey = e['citation-key'];
-            } else {
-              return null;
-            }
-
-            if (e['title']) {
-              out.title = e['title'];
-            } else {
-              return null;
-            }
-
-            return out as { libraryID: number; citekey: string; title: string };
-          })
-          .filter((k) => !!k)
-      : null;
   } catch (e) {
-    ZQueue.end(qid);
+    console.error(e);
+    new Notice(`Error retrieving cite key export: ${e.message}`, 10000);
     return null;
   }
 }
