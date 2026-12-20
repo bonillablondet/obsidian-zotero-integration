@@ -63,6 +63,7 @@
     "react-json-tree": "0.18.0",
     "react-select": "5.7.3",
     "shell-path": "^3.0.0",
-    "which": "^3.0.1"
+    "which": "^3.0.1",
+    "yaml": "2.9.1"
   }
 }
