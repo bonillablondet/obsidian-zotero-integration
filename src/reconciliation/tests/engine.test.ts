@@ -32,6 +32,23 @@ function managed(identity = 'ATT::a1', body = 'line one\nline two') {
 }
 
 describe('native import reconciliation core', () => {
+  test('F16 recognizes an initial BOM for exact identity without changing byte-bound note content', () => {
+    const bomNote = `\uFEFF${managed()}`;
+    expect(inspectNote(note(bomNote)).citekey).toBe('smith2020');
+    expect(inspectNote(note(bomNote)).uri).toBe('http://zotero.org/users/1/items/ABC');
+    expect(resolveIdentity(source(), [note(bomNote), note(managed(), 'refs/duplicate.md')]).conflicts.join(' ')).toMatch(/duplicate/i);
+    expect(inspectNote(note('\uFEFF---\ncitekey: [broken\n---\n')).malformedIdentity).toBe(true);
+    const withAddition = source({ attachments: [{ key: 'ATT', label: 'Main PDF', retrieval: 'complete', annotations: [
+      { attachmentKey: 'ATT', id: 'a1', text: 'line one\nline two', comment: 'note\ncontinued', pageIndex: 0, pageLabel: 'iv' },
+      { attachmentKey: 'ATT', id: 'a2', text: 'authorized addition' },
+    ] }] });
+    const result = planImport({ source: withAddition, repository: repo([{ path: 'refs/note.md', kind: 'file', content: bomNote }]), renderedDestination: 'refs/ignored.md', now: '2030-01-02T03:04:05Z' });
+    expect(result.action).toBe('append');
+    const noteCondition = preconditionsOf(result).find((item) => item.kind === 'note-identity-and-digest');
+    expect(noteCondition?.kind === 'note-identity-and-digest' && noteCondition.sha256).toBe(require('crypto').createHash('sha256').update(bomNote, 'utf8').digest('hex'));
+    expect(new TextEncoder().encode(bomNote)).toEqual(new TextEncoder().encode(`\uFEFF${managed()}`));
+  });
+
   test('recursively discovers nested Markdown with a read-only vault observer', async () => {
     const reads: string[] = [];
     const snapshot = await discoverRepository({

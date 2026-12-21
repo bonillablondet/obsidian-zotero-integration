@@ -11,7 +11,9 @@ import {
   SourceAnnotation,
 } from './types';
 
-const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/;
+// Physical Markdown observations preserve an initial UTF-8 BOM. Recognize it
+// only as an optional first byte marker; all parsed and stored content stays exact.
+const FRONTMATTER = /^\uFEFF?---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/;
 const FINGERPRINT_VERSION = 'zotero-source-v1';
 const lexical = (left: string, right: string) => left < right ? -1 : left > right ? 1 : 0;
 
@@ -54,6 +56,23 @@ export function fingerprintMarker(annotation: SourceAnnotation): string {
   return `<!-- JoelOS annotation source-revision: ${FINGERPRINT_VERSION}:${sourceRevisionFingerprint(annotation)} -->`;
 }
 
+/** Canonical digest used by N4.2 source-revision execution preconditions. */
+export function sourceObservationDigest(input: NormalizedSource): string {
+  const source = normalizeSource(input);
+  const annotationRevisions = source.attachments.flatMap((attachment) => attachment.annotations.map((annotation) => ({ id: annotationId(annotation), revision: sourceRevisionFingerprint(annotation) }))).sort((left, right) => lexical(String(left.id), String(right.id)));
+  return createHash('sha256').update(`${FINGERPRINT_VERSION}\n${canonical({ identity: source.identity, retrieval: source.retrieval, attachmentsState: source.attachmentsState, attachments: source.attachments.map((attachment) => ({ key: attachment.key, label: attachment.label, annotationsState: attachment.annotationsState })).sort((left, right) => lexical(String(left.key), String(right.key))), bibliographic: { state: source.bibliographicState, value: source.bibliographic }, importedNotes: source.importedNotes, annotationRevisions })}`, 'utf8').digest('hex');
+}
+
+/** Canonical digest used by N4.2 repository-complete execution preconditions. */
+export function repositoryObservationDigest(entries: ExistingNote[]): string {
+  return createHash('sha256').update(canonical(entries.map((entry) => ({ path: entry.path, kind: entry.kind, content: entry.content === undefined ? null : createHash('sha256').update(entry.content).digest('hex') })).sort((left, right) => lexical(left.path, right.path)))).digest('hex');
+}
+
+/** Canonical digest used by N4.2 asset-repository-complete execution preconditions. */
+export function assetObservationDigest(entries: ExistingNote[], bytes: Record<string, Uint8Array>): string {
+  return createHash('sha256').update(canonical({ entries: entries.map((entry) => ({ path: entry.path, kind: entry.kind })).sort((left, right) => lexical(left.path, right.path)), bytes: Object.entries(bytes).map(([path, value]) => ({ path, sha256: createHash('sha256').update(value).digest('hex') })).sort((left, right) => lexical(left.path, right.path)) })).digest('hex');
+}
+
 export interface NoteInspection {
   path: string;
   citekey: string | null;
@@ -65,6 +84,8 @@ export interface NoteInspection {
   importSessions: string[];
   importedNotes: string | null;
   bibliography: string | null;
+  /** Byte-preserving JavaScript string offset at the authoritative managed end marker. */
+  annotationInsertionOffset: number | null;
 }
 
 export function normalizeSource(input: unknown): NormalizedSource {
@@ -282,6 +303,16 @@ export function inspectNote(note: ExistingNote): NoteInspection {
     (managed && (!ordered || parsedRegion.malformed));
   const annotations = parsedRegion?.annotations ?? new Map<string, string>();
   const importSessions = parsedRegion?.sessions ?? [];
+  let annotationInsertionOffset: number | null = null;
+  if (managed && parsedRegion && !parsedRegion.malformed && ordered) {
+    let cursor = sectionStart;
+    for (let line = 0; line < parsedRegion.endLine; line++) {
+      const newline = content.indexOf('\n', cursor);
+      if (newline < 0) { cursor = content.length; break; }
+      cursor = newline + 1;
+    }
+    annotationInsertionOffset = cursor;
+  }
   const importedBlock = structural.match(/^### Imported Zotero Notes[ \t]*\r?\n([\s\S]*?)(?=^### Operator Commentary[ \t]*$|^## [^\n]*$|(?![\s\S]))/m);
   const bibliography = structural.match(/^## Bibliographic[ \t]*\r?\n([\s\S]*?)(?=^#{2,3} [^\n]*$|(?![\s\S]))/m);
   return {
@@ -298,6 +329,7 @@ export function inspectNote(note: ExistingNote): NoteInspection {
     importSessions,
     importedNotes: importedBlock?.[1] ?? null,
     bibliography: bibliography?.[1] ?? null,
+    annotationInsertionOffset,
   };
 }
 
@@ -697,10 +729,9 @@ export function planImport(args: {
   const executable = conflicts.length === 0 && (indeterminate.length === 0 || onlyLegacyRevisionUnknown) && source.retrieval === 'complete' && repository.observation.complete;
   const action = !executable ? 'refuse' : identity.note ? (added.length ? 'append' : 'noop') : 'create';
   if (!executable) for (const asset of assets) if (asset.operation !== 'missing') asset.operation = 'conflict';
-  const annotationRevisions = source.attachments.flatMap((attachment) => attachment.annotations.map((annotation) => ({ id: annotationId(annotation), revision: sourceRevisionFingerprint(annotation) }))).sort((left, right) => lexical(String(left.id), String(right.id)));
-  const sourceDigest = createHash('sha256').update(`${FINGERPRINT_VERSION}\n${canonical({ identity: source.identity, retrieval: source.retrieval, attachmentsState: source.attachmentsState, attachments: source.attachments.map((attachment) => ({ key: attachment.key, label: attachment.label, annotationsState: attachment.annotationsState } )).sort((left, right) => lexical(String(left.key), String(right.key))), bibliographic: { state: source.bibliographicState, value: source.bibliographic }, importedNotes: source.importedNotes, annotationRevisions })}`, 'utf8').digest('hex');
-  const repositoryDigest = createHash('sha256').update(canonical(repository.entries.map((entry) => ({ path: entry.path, kind: entry.kind, content: entry.content === undefined ? null : createHash('sha256').update(entry.content).digest('hex') })).sort((left, right) => lexical(left.path, right.path)))).digest('hex');
-  const assetDigest = createHash('sha256').update(canonical({ entries: (args.assetObservation?.entries ?? []).map((entry) => ({ path: entry.path, kind: entry.kind })).sort((left, right) => lexical(left.path, right.path)), bytes: Object.entries(args.existingAssetPaths ?? {}).map(([path, bytes]) => ({ path, sha256: createHash('sha256').update(bytes).digest('hex') })).sort((left, right) => lexical(left.path, right.path)) })).digest('hex');
+  const sourceDigest = sourceObservationDigest(source);
+  const repositoryDigest = repositoryObservationDigest(repository.entries);
+  const assetDigest = assetObservationDigest(args.assetObservation?.entries ?? [], args.existingAssetPaths ?? {});
   const preconditions: ExecutionPrecondition[] = [];
   if (executable) {
     preconditions.push({ kind: 'repository-complete', root: repository.root, sha256: repositoryDigest }, { kind: 'source-revision', citekey: source.identity.citekey ?? '', uri: source.identity.uri ?? '', sha256: sourceDigest });
