@@ -1,0 +1,56 @@
+{
+  "fixtureId": "4e582ed1-53bc-4c30-b017-69658f31377f",
+  "platform": {
+    "node": "v26.15.0",
+    "platform": "linux"
+  },
+  "budgets": {
+    "entries": 100000,
+    "depth": 256,
+    "noteBytes": 4194304,
+    "aggregateBytes": 1073741824,
+    "stateBytes": 67108864,
+    "deadlineMs": 60000
+  },
+  "workloads": [
+    {
+      "name": "8k-x-1KiB",
+      "count": 8000,
+      "noteBytes": 1024,
+      "result": "complete",
+      "entries": 8000,
+      "files": 8000,
+      "bytesRead": 8192000,
+      "stateBytes": 280001,
+      "elapsedMs": 222.956
+    },
+    {
+      "name": "3k-x-16KiB",
+      "count": 3000,
+      "noteBytes": 16384,
+      "result": "complete",
+      "entries": 3000,
+      "files": 3000,
+      "bytesRead": 49152000,
+      "stateBytes": 108001,
+      "elapsedMs": 50.513
+    }
+  ],
+  "entryBoundary": {
+    "configuredEntries": 1000,
+    "result": "incomplete",
+    "reason": "Error: incomplete:entries"
+  },
+  "cooperativeDeadline": {
+    "configuredMs": 0,
+    "result": "incomplete",
+    "reason": "Error: incomplete:deadline"
+  },
+  "limitations": [
+    "single Linux temporary Btrfs filesystem",
+    "synthetic flat files; no Obsidian host APIs",
+    "one run per workload; timings are observations, not guarantees",
+    "state accounting covers canonical row bytes and separators, not JS heap",
+    "deadline checks only between completed asynchronous filesystem calls; cannot interrupt a blocked syscall"
+  ]
+}

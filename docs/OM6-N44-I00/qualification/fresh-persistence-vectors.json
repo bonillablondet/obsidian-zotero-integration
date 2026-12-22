@@ -1,0 +1,154 @@
+{
+  "canonical": {
+    "object": "{\"a\":\"x\",\"z\":1}",
+    "array": "[2,1]",
+    "recordDigest": "b595ed2b5d404bcdbfe22ba7787911cff85341936f3e5168e821e65a573441a2",
+    "intentDigest": "9a44a2c39c78101cebb21f7fbb482604e7db56e278764dfdb35e8b2e432c6e07"
+  },
+  "vectors": [
+    {
+      "name": "canonical-object-key-order",
+      "result": "accepted",
+      "value": "{\"a\":\"x\",\"z\":1}",
+      "expected": "{\"a\":\"x\",\"z\":1}"
+    },
+    {
+      "name": "canonical-array-order-preserved",
+      "result": "accepted",
+      "value": "[2,1]",
+      "expected": "[2,1]"
+    },
+    {
+      "name": "record-digest-and-chain-valid",
+      "result": "accepted",
+      "value": "complete",
+      "expected": "complete"
+    },
+    {
+      "name": "payload-key-order-does-not-change-domain",
+      "result": "accepted",
+      "value": true,
+      "expected": true
+    },
+    {
+      "name": "tampered-payload-rejected",
+      "result": "rejected",
+      "reason": "record-digest",
+      "expected": "record-digest"
+    },
+    {
+      "name": "v2-not-accepted-as-v3",
+      "result": "rejected",
+      "reason": "record-envelope",
+      "expected": "record-envelope"
+    },
+    {
+      "name": "empty-effects-explicitly-not-an-intent",
+      "result": "rejected",
+      "reason": "empty-effects-no-intent",
+      "expected": "empty-effects-no-intent"
+    },
+    {
+      "name": "missing-scope-rejected",
+      "result": "rejected",
+      "reason": "intent-scope",
+      "expected": "intent-scope"
+    },
+    {
+      "name": "unknown-payload-key-rejected",
+      "result": "rejected",
+      "reason": "payload-shape:staging-retired",
+      "expected": "payload-shape:staging-retired"
+    },
+    {
+      "name": "completed-history-requires-postconditions",
+      "result": "rejected",
+      "reason": "complete-without-postconditions",
+      "expected": "complete-without-postconditions"
+    },
+    {
+      "name": "v2-complete-root-pinned",
+      "result": "accepted",
+      "value": {
+        "scope": "reconstructable",
+        "history": "completed"
+      },
+      "expected": {
+        "scope": "reconstructable",
+        "history": "completed"
+      }
+    },
+    {
+      "name": "v2-interrupted-root-pinned",
+      "result": "accepted",
+      "value": {
+        "scope": "reconstructable",
+        "history": "interrupted"
+      },
+      "expected": {
+        "scope": "reconstructable",
+        "history": "interrupted"
+      }
+    },
+    {
+      "name": "v2-absent-root-authorized-create",
+      "result": "accepted",
+      "value": {
+        "scope": "reconstructable",
+        "history": "interrupted"
+      },
+      "expected": {
+        "scope": "reconstructable",
+        "history": "interrupted"
+      }
+    },
+    {
+      "name": "v2-missing-root-pin",
+      "result": "accepted",
+      "value": {
+        "scope": "indeterminate",
+        "history": "completed"
+      },
+      "expected": {
+        "scope": "indeterminate",
+        "history": "completed"
+      }
+    },
+    {
+      "name": "v2-replaced-root",
+      "result": "accepted",
+      "value": {
+        "scope": "indeterminate",
+        "history": "completed"
+      },
+      "expected": {
+        "scope": "indeterminate",
+        "history": "completed"
+      }
+    },
+    {
+      "name": "v2-unreadable-root",
+      "result": "accepted",
+      "value": {
+        "scope": "indeterminate",
+        "history": "interrupted"
+      },
+      "expected": {
+        "scope": "indeterminate",
+        "history": "interrupted"
+      }
+    },
+    {
+      "name": "v2-outside-historical-root",
+      "result": "accepted",
+      "value": {
+        "scope": "unsupported-root",
+        "history": "complete"
+      },
+      "expected": {
+        "scope": "unsupported-root",
+        "history": "complete"
+      }
+    }
+  ]
+}

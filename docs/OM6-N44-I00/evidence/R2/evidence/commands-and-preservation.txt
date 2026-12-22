@@ -1,0 +1,38 @@
+R2 evidence record
+Workspace: /tmp/om6-n44-i00.rTlOsbRn
+No baseline test, source write, dependency install, production data access or network experiment performed.
+
+Manifest checks, performed at start:
+sha256sum SUPPLEMENT-R1-SHA256SUMS
+=> b2262db42621e76e65f82b239790cda5c5869f3ec94f5fd6b4401ba565559277
+sha256sum -c SHA256SUMS => all listed entries OK
+sha256sum -c SUPPLEMENT-SHA256SUMS => all listed entries OK
+sha256sum -c SUPPLEMENT-R1-SHA256SUMS => all listed entries OK
+
+Repository checks (read-only):
+git -C /workspace/obsidian-zotero-integration rev-parse --abbrev-ref HEAD HEAD 'HEAD^{tree}'
+=> main; 375c1979a2f98a26d7dfd76c1152ad9f55930ead; 60d9d2961831fe507f01dd2d2a8eb09d5717de1e
+git -C /workspace/obsidian-zotero-integration status --porcelain=v1
+=> empty
+git -C /home/joel/G-Drive/JoelOS rev-parse --abbrev-ref HEAD HEAD 'HEAD^{tree}'
+=> main; c0e4aa5ec0972eca0be83ede85a8edba52bc58c7; 10c6e359a4c94b4aa2e31a96f2149880500b2b22
+git -C /home/joel/G-Drive/JoelOS status --porcelain=v1
+=> M "000-Zettlekasten/Getting Things Done Method.md"; M 100-Projects/P026-SodamOS; M "300-References/Books/Building a Second Brain.md"; M 700-COFA; M Templates/COFA-Committee.md; M Templates/COFA-Council.md; M Templates/COFA-Project.md; D Templates/tests/zotero-import-review-candidate.test.js; ?? Templates/Legislative-debate.md; ?? Templates/Legislative-event.md; ?? Templates/Legislative-motion.md
+
+Mount checks:
+findmnt -T /workspace/obsidian-zotero-integration => / btrfs ro,...
+findmnt -T /workspace/obsidian-zotero-integration/node_modules => / btrfs ro,...
+findmnt -T /home/joel/G-Drive/JoelOS => /home btrfs ro,...
+findmnt -T /tmp => /tmp btrfs rw,...
+No write probes. Effective canonical mount protection remains read-only.
+
+Reproduction performed:
+node R2/evidence/capacity-experiment.mjs > R2/evidence/capacity-results.json
+=> complete; two synthetic workloads and entry/deadline refusal; results retained.
+node R2/evidence/reconciliation-vectors.mjs > R2/evidence/reconciliation-vectors.json
+=> 19/19 PASS.
+node --check R2/evidence/capacity-experiment.mjs
+node --check R2/evidence/reconciliation-vectors.mjs
+=> both passed.
+
+Measurement discrepancy: retained R1 JSON has 1468.082 ms and 1194.682 ms. Prior R1 prose had 1.84 s and 3.64 s, with no alternate execution artifact. R2 treats those prose figures as transcription errors and leaves R1 untouched.

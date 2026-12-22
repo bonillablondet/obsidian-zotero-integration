@@ -1,0 +1,330 @@
+{
+  "domains": {
+    "record": "org.obsidian-zotero-integration.reconciliation.journal.record.v3\n",
+    "intent": "org.obsidian-zotero-integration.reconciliation.journal.intent.v3\n",
+    "effect": "org.obsidian-zotero-integration.reconciliation.journal.effect.v3\n",
+    "source": "org.obsidian-zotero-integration.reconciliation.journal.source.v1\n",
+    "scope": "org.obsidian-zotero-integration.reconciliation.journal.scope.v1\n",
+    "policy": "org.obsidian-zotero-integration.reconciliation.journal.policy.v1\n",
+    "discovery": "org.obsidian-zotero-integration.reconciliation.journal.discovery.v1\n",
+    "observation": "org.obsidian-zotero-integration.reconciliation.journal.observation.v1\n",
+    "plan": "org.obsidian-zotero-integration.reconciliation.journal.plan.v1\n",
+    "admission": "org.obsidian-zotero-integration.reconciliation.journal.admission.v1\n",
+    "diagnosis": "org.obsidian-zotero-integration.reconciliation.journal.diagnosis.v3\n"
+  },
+  "canonicalSample": "{\"a\":\"é\",\"z\":1}",
+  "vectors": [
+    {
+      "name": "valid-complete-note-create",
+      "result": "PASS",
+      "actual": "complete",
+      "expected": "complete"
+    },
+    {
+      "name": "valid-mixed-asset-reuse-and-directory-effects",
+      "result": "PASS",
+      "actual": "complete",
+      "expected": "complete"
+    },
+    {
+      "name": "valid-note-append-effect",
+      "result": "PASS",
+      "actual": "complete",
+      "expected": "complete"
+    },
+    {
+      "name": "valid-interrupted-before-publication",
+      "result": "PASS",
+      "actual": "interrupted",
+      "expected": "interrupted"
+    },
+    {
+      "name": "premature-completion-without-effect-evidence",
+      "result": "PASS",
+      "actual": "reject:premature-complete",
+      "expected": "reject:premature-complete"
+    },
+    {
+      "name": "duplicate-effect-record-rejected",
+      "result": "PASS",
+      "actual": "reject:record-envelope",
+      "expected": "reject:record-envelope"
+    },
+    {
+      "name": "empty-effects-no-journal-intent",
+      "result": "PASS",
+      "actual": "reject:effects-empty-or-missing",
+      "expected": "reject:effects-empty-or-missing"
+    },
+    {
+      "name": "incomplete-observation-cannot-be-intent",
+      "result": "PASS",
+      "actual": "reject:incomplete-observation-no-intent",
+      "expected": "reject:incomplete-observation-no-intent"
+    },
+    {
+      "name": "scope-digest-invalid",
+      "result": "PASS",
+      "actual": "reject:observation-shape",
+      "expected": "reject:observation-shape"
+    },
+    {
+      "name": "inconsistent-effect-scope-digest",
+      "result": "PASS",
+      "actual": "reject:effect-shape-or-scope",
+      "expected": "reject:effect-shape-or-scope"
+    },
+    {
+      "name": "invalid-intent-digest",
+      "result": "PASS",
+      "actual": "reject:intent-digest",
+      "expected": "reject:intent-digest"
+    },
+    {
+      "name": "missing-effect-evidence-in-postconditions",
+      "result": "PASS",
+      "actual": "reject:postconditions-effect-set",
+      "expected": "reject:postconditions-effect-set"
+    },
+    {
+      "name": "conflicting-duplicate-stage-evidence",
+      "result": "PASS",
+      "actual": "reject:duplicate-effect-evidence",
+      "expected": "reject:duplicate-effect-evidence"
+    },
+    {
+      "name": "unknown-payload-field",
+      "result": "PASS",
+      "actual": "reject:payload-keys:unresolved",
+      "expected": "reject:payload-keys:unresolved"
+    },
+    {
+      "name": "missing-event-field",
+      "result": "PASS",
+      "actual": "reject:payload-keys:unresolved",
+      "expected": "reject:payload-keys:unresolved"
+    },
+    {
+      "name": "duplicate-json-key",
+      "result": "PASS",
+      "actual": "reject:duplicate-key",
+      "expected": "reject:duplicate-key"
+    },
+    {
+      "name": "unpaired-surrogate",
+      "result": "PASS",
+      "actual": "reject:unpaired-surrogate",
+      "expected": "reject:unpaired-surrogate"
+    },
+    {
+      "name": "invalid-utf8",
+      "result": "PASS",
+      "actual": "reject:The encoded data was not valid for encoding utf-8",
+      "expected": "reject:The encoded data was not valid for encoding utf-8"
+    },
+    {
+      "name": "canonical-key-order-and-byte-equivalence",
+      "result": "PASS",
+      "actual": "{\"a\":2,\"z\":1}",
+      "expected": "{\"a\":2,\"z\":1}"
+    },
+    {
+      "name": "canonical-record-byte-roundtrip",
+      "result": "PASS",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "noncanonical-record-bytes-refused",
+      "result": "PASS",
+      "actual": "reject:noncanonical-json",
+      "expected": "reject:noncanonical-json"
+    },
+    {
+      "name": "v2-v3-separation",
+      "result": "PASS",
+      "actual": "reject:record-envelope",
+      "expected": "reject:record-envelope"
+    },
+    {
+      "name": "cross-binding-stable-snapshots",
+      "result": "PASS",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "changed-profile-destination-invalidates-plan",
+      "result": "PASS",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "name": "changed-discovery-responsibility-invalidates-plan",
+      "result": "PASS",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "name": "changed-physical-root-invalidates-plan",
+      "result": "PASS",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "name": "incomplete-observation-cannot-admit",
+      "result": "PASS",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "name": "retirement-revision-invalidates-plan",
+      "result": "PASS",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "name": "stale-planning-evidence-refused",
+      "result": "PASS",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "name": "historical-binding-independent-of-current-policy",
+      "result": "PASS",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "effect-change-invalidates-intent-digest",
+      "result": "PASS",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "v2-completed-assets-root-pinned",
+      "result": "PASS",
+      "actual": {
+        "historicalCompletion": "completed",
+        "presentPhysicalContinuity": "continuous",
+        "presentMutationEligibility": "eligible"
+      },
+      "expected": {
+        "historicalCompletion": "completed",
+        "presentPhysicalContinuity": "continuous",
+        "presentMutationEligibility": "eligible"
+      }
+    },
+    {
+      "name": "v2-interrupted-assets-root-pinned",
+      "result": "PASS",
+      "actual": {
+        "historicalCompletion": "interrupted",
+        "presentPhysicalContinuity": "continuous",
+        "presentMutationEligibility": "blocked"
+      },
+      "expected": {
+        "historicalCompletion": "interrupted",
+        "presentPhysicalContinuity": "continuous",
+        "presentMutationEligibility": "blocked"
+      }
+    },
+    {
+      "name": "v2-no-asset-history-does-not-invent-root",
+      "result": "PASS",
+      "actual": {
+        "historicalCompletion": "completed",
+        "presentPhysicalContinuity": "not-required",
+        "presentMutationEligibility": "eligible"
+      },
+      "expected": {
+        "historicalCompletion": "completed",
+        "presentPhysicalContinuity": "not-required",
+        "presentMutationEligibility": "eligible"
+      }
+    },
+    {
+      "name": "v2-asset-root-ambiguous",
+      "result": "PASS",
+      "actual": {
+        "historicalCompletion": "completed",
+        "presentPhysicalContinuity": "indeterminate",
+        "presentMutationEligibility": "blocked"
+      },
+      "expected": {
+        "historicalCompletion": "completed",
+        "presentPhysicalContinuity": "indeterminate",
+        "presentMutationEligibility": "blocked"
+      }
+    },
+    {
+      "name": "v2-replaced-root-preserves-completion",
+      "result": "PASS",
+      "actual": {
+        "historicalCompletion": "completed",
+        "presentPhysicalContinuity": "indeterminate",
+        "presentMutationEligibility": "blocked"
+      },
+      "expected": {
+        "historicalCompletion": "completed",
+        "presentPhysicalContinuity": "indeterminate",
+        "presentMutationEligibility": "blocked"
+      }
+    },
+    {
+      "name": "v2-unreadable-root-blocks-only-present-eligibility",
+      "result": "PASS",
+      "actual": {
+        "historicalCompletion": "completed",
+        "presentPhysicalContinuity": "indeterminate",
+        "presentMutationEligibility": "blocked"
+      },
+      "expected": {
+        "historicalCompletion": "completed",
+        "presentPhysicalContinuity": "indeterminate",
+        "presentMutationEligibility": "blocked"
+      }
+    },
+    {
+      "name": "v2-current-config-change-does-not-rebind-history",
+      "result": "PASS",
+      "actual": {
+        "historicalCompletion": "completed",
+        "presentPhysicalContinuity": "continuous",
+        "presentMutationEligibility": "eligible"
+      },
+      "expected": {
+        "historicalCompletion": "completed",
+        "presentPhysicalContinuity": "continuous",
+        "presentMutationEligibility": "eligible"
+      }
+    },
+    {
+      "name": "v2-operator-modification-does-not-rewrite-completion",
+      "result": "PASS",
+      "actual": {
+        "historicalCompletion": "completed",
+        "presentPhysicalContinuity": "continuous",
+        "presentMutationEligibility": "eligible"
+      },
+      "expected": {
+        "historicalCompletion": "completed",
+        "presentPhysicalContinuity": "continuous",
+        "presentMutationEligibility": "eligible"
+      }
+    },
+    {
+      "name": "v2-relocation-does-not-rewrite-completion",
+      "result": "PASS",
+      "actual": {
+        "historicalCompletion": "completed",
+        "presentPhysicalContinuity": "changed",
+        "presentMutationEligibility": "blocked"
+      },
+      "expected": {
+        "historicalCompletion": "completed",
+        "presentPhysicalContinuity": "changed",
+        "presentMutationEligibility": "blocked"
+      }
+    }
+  ]
+}

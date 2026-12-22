@@ -1,0 +1,40 @@
+R1 evidence: preservation and environment supplement
+Workspace: /tmp/om6-n44-i00.rTlOsbRn
+Observation time: 2026-12-22 (UTC date; exact time not captured)
+
+Frozen repositories (read-only inspection):
+Zotero path=/workspace/obsidian-zotero-integration
+branch=main
+commit=375c1979a2f98a26d7dfd76c1152ad9f55930ead
+tree=60d9d2961831fe507f01dd2d2a8eb09d5717de1e
+status --porcelain=v1: empty
+JoelOS path=/home/joel/G-Drive/JoelOS
+branch=main
+commit=c0e4aa5ec0972eca0be83ede85a8edba52bc58c7
+tree=10c6e359a4c94b4aa2e31a96f2149880500b2b22
+status --porcelain=v1 (pre-existing; preserved):
+ M "000-Zettlekasten/Getting Things Done Method.md"
+ M 100-Projects/P026-SodamOS
+ M "300-References/Books/Building a Second Brain.md"
+ M 700-COFA
+ M Templates/COFA-Committee.md
+ M Templates/COFA-Council.md
+ M Templates/COFA-Project.md
+ D Templates/tests/zotero-import-review-candidate.test.js
+?? Templates/Legislative-debate.md
+?? Templates/Legislative-event.md
+?? Templates/Legislative-motion.md
+
+Effective mount evidence from findmnt -T:
+Zotero source: / btrfs ro,nosuid,nodev,noatime,compress=zstd:3,ssd,space_cache=v2,subvolid=256,subvol=/@
+Zotero node_modules: / btrfs ro,nosuid,nodev,noatime,compress=zstd:3,ssd,space_cache=v2,subvolid=256,subvol=/@
+JoelOS: /home btrfs ro,nosuid,nodev,noatime,compress=zstd:3,ssd,space_cache=v2,subvolid=258,subvol=/@home
+Workspace: /tmp btrfs rw,nosuid,nodev,noatime,compress=zstd:3,ssd,space_cache=v2,subvolid=261,subvol=/@tmp
+No write probes were made. The baseline/node_modules link is a symlink to canonical dependency storage; symlink semantics do not provide read-only enforcement. Effective read-only mount options provide the observed enforcement layer. No source/dependency mutation occurred.
+
+Earlier accepted supplemental manifest:
+Expected manifest SHA-256=13fdc9e30a08e1a4d966e66ec58c22fcd814576472847073f0aedb81a217964e
+Final sha256sum -c result: recorded in commands-and-results.txt
+Prior files were retained; no baseline rerun was performed.
+
+Toolchain noted by prior package: Node 26.15.0, npm 12.0.2. No dependency installation or network retrieval occurred for R1.

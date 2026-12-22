@@ -1,0 +1,32 @@
+{
+  "canonicalRoot": "Media/Zotero",
+  "lexicalAliasResolvesSame": true,
+  "physicalIdentity": {
+    "dev": "57",
+    "ino": "3215462",
+    "mode": "40755",
+    "symlink": false
+  },
+  "aliasIdentity": {
+    "dev": "57",
+    "ino": "3215462",
+    "mode": "40755",
+    "symlink": false
+  },
+  "overlap": {
+    "assetsVsPaper": false,
+    "assetsVsPluginStorage": false,
+    "vaultRootVsAssets": true,
+    "nestedAssetVsMedia": true
+  },
+  "symlinkRoot": {
+    "lstat": {
+      "dev": "57",
+      "ino": "3215463",
+      "mode": "120777",
+      "symlink": true
+    },
+    "realpath": "/tmp/om6-n44-i00-scope-XKuEmm/vault/Media",
+    "proposedDisposition": "refuse symlink root even though realpath resolves inside vault"
+  }
+}

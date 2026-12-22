@@ -1,0 +1,157 @@
+npm notice run obsidian-sample-plugin@3.2.2 test
+npm notice run jest --runInBand
+PASS src/reconciliation/tests/persistence.test.ts (7.809 s)
+PASS src/reconciliation/tests/engine.test.ts
+PASS src/bbt/tests/export.safety.test.ts
+  ● Console
+
+    console.error
+      Error: Zotero returned invalid related-item data.
+          at getRelations (/tmp/om6-n44-i00.rTlOsbRn/baseline/src/bbt/export.ts:413:11)
+          at processNote (/tmp/om6-n44-i00.rTlOsbRn/baseline/src/bbt/export.ts:83:22)
+          at processItem (/tmp/om6-n44-i00.rTlOsbRn/baseline/src/bbt/export.ts:543:9)
+          at exportToMarkdown (/tmp/om6-n44-i00.rTlOsbRn/baseline/src/bbt/export.ts:952:7)
+          at Object.<anonymous> (/tmp/om6-n44-i00.rTlOsbRn/baseline/src/bbt/tests/export.safety.test.ts:269:5)
+
+      961 |     }
+      962 |   } catch (e) {
+    > 963 |     console.error(e);
+          |             ^
+      964 |     showImportDataError(
+      965 |       `Unable to process selected Zotero relationship data: ${e.message}`
+      966 |     );
+
+      at error (src/bbt/export.ts:963:13)
+      at Object.<anonymous> (src/bbt/tests/export.safety.test.ts:269:5)
+
+    console.warn
+      Zotero Integration: relationship expansion skipped because its library association is unavailable or ambiguous http://zotero.org/users/1/items/NOTE-ROOT
+
+      397 |     )
+      398 |   ) {
+    > 399 |     console.warn(
+          |             ^
+      400 |       'Zotero Integration: relationship expansion skipped because its library association is unavailable or ambiguous',
+      401 |       item?.uri
+      402 |     );
+
+      at warn (src/bbt/export.ts:399:13)
+      at getRelations (src/bbt/export.ts:83:28)
+      at processNote (src/bbt/export.ts:543:15)
+      at renderCiteTemplate (src/bbt/export.ts:1212:7)
+      at Object.<anonymous> (src/bbt/tests/export.safety.test.ts:437:22)
+
+    console.warn
+      Zotero Integration: related item was not expanded because its identity is unavailable or ambiguous http://zotero.org/users/1/items/RELATED
+
+      424 |     );
+      425 |     if (!identityAliases.length) {
+    > 426 |       console.warn(
+          |               ^
+      427 |         'Zotero Integration: related item was not expanded because its identity is unavailable or ambiguous',
+      428 |         related?.uri
+      429 |       );
+
+      at warn (src/bbt/export.ts:426:15)
+      at processNote (src/bbt/export.ts:83:22)
+      at processItem (src/bbt/export.ts:543:9)
+      at renderCiteTemplate (src/bbt/export.ts:1212:7)
+      at Object.<anonymous> (src/bbt/tests/export.safety.test.ts:457:22)
+
+FAIL src/bbt/tests/template.env.test.ts
+  ● class PersistExtension › sanely handles new lines
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 0
+
+      %% begin hello %%
+
+      hello
+    -
+      one
+      %% end hello %%
+
+      290 |         PersistExtension.prepareTemplateData(templateData, existing)
+      291 |       )
+    > 292 |     ).toEqual(expected);
+          |       ^
+      293 |   });
+      294 | });
+      295 |
+
+      at Object.toEqual (src/bbt/tests/template.env.test.ts:292:7)
+
+PASS src/bbt/tests/queue-ownership.test.ts
+  ● Console
+
+    console.error
+      SyntaxError: Expected property name or '}' in JSON at position 2 (line 1 column 3)
+          at JSON.parse (<anonymous>)
+          at parse (/tmp/om6-n44-i00.rTlOsbRn/baseline/src/bbt/cayw.ts:175:25)
+
+      182 |   } catch (e) {
+      183 |     win.show();
+    > 184 |     console.error(e);
+          |             ^
+      185 |     modal.close();
+      186 |     new Notice(`Error retrieving cite key: ${e.message}`, 10000);
+      187 |     return null;
+
+      at error (src/bbt/cayw.ts:184:13)
+      at Object.<anonymous> (src/bbt/tests/queue-ownership.test.ts:71:5)
+
+    console.error
+      Error: stub request rejected
+          at Object.<anonymous> (/tmp/om6-n44-i00.rTlOsbRn/baseline/src/bbt/tests/queue-ownership.test.ts:68:30)
+          at Promise.then.completed (/workspace/obsidian-zotero-integration/node_modules/jest-circus/build/utils.js:293:28)
+          at new Promise (<anonymous>)
+          at callAsyncCircusFn (/workspace/obsidian-zotero-integration/node_modules/jest-circus/build/utils.js:226:10)
+          at _callCircusTest (/workspace/obsidian-zotero-integration/node_modules/jest-circus/build/run.js:297:40)
+          at _runTest (/workspace/obsidian-zotero-integration/node_modules/jest-circus/build/run.js:233:3)
+          at _runTestsForDescribeBlock (/workspace/obsidian-zotero-integration/node_modules/jest-circus/build/run.js:135:9)
+          at _runTestsForDescribeBlock (/workspace/obsidian-zotero-integration/node_modules/jest-circus/build/run.js:130:9)
+          at run (/workspace/obsidian-zotero-integration/node_modules/jest-circus/build/run.js:68:3)
+          at runAndTransformResultsToJestFormat (/workspace/obsidian-zotero-integration/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapterInit.js:122:21)
+          at jestAdapter (/workspace/obsidian-zotero-integration/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapter.js:79:19)
+          at runTestInternal (/workspace/obsidian-zotero-integration/node_modules/jest-runner/build/runTest.js:367:16)
+          at runTest (/workspace/obsidian-zotero-integration/node_modules/jest-runner/build/runTest.js:444:34)
+
+      182 |   } catch (e) {
+      183 |     win.show();
+    > 184 |     console.error(e);
+          |             ^
+      185 |     modal.close();
+      186 |     new Notice(`Error retrieving cite key: ${e.message}`, 10000);
+      187 |     return null;
+
+      at error (src/bbt/cayw.ts:184:13)
+      at Object.<anonymous> (src/bbt/tests/queue-ownership.test.ts:76:5)
+
+PASS src/bbt/tests/helpers.test.ts
+PASS src/bbt/tests/jsonrpc.queue-ownership.test.ts
+  ● Console
+
+    console.error
+      SyntaxError: Expected property name or '}' in JSON at position 2 (line 1 column 3)
+          at JSON.parse (<anonymous>)
+          at parse (/tmp/om6-n44-i00.rTlOsbRn/baseline/src/bbt/jsonRPC.ts:583:28)
+
+      612 |     });
+      613 |   } catch (e) {
+    > 614 |     console.error(e);
+          |             ^
+      615 |     new Notice(`Error retrieving cite key export: ${e.message}`, 10000);
+      616 |     return null;
+      617 |   }
+
+      at error (src/bbt/jsonRPC.ts:614:13)
+      at Object.<anonymous> (src/bbt/tests/jsonrpc.queue-ownership.test.ts:50:3)
+
+
+Test Suites: 1 failed, 6 passed, 7 total
+Tests:       1 failed, 155 passed, 156 total
+Snapshots:   0 total
+Time:        8.328 s
+Ran all test suites.

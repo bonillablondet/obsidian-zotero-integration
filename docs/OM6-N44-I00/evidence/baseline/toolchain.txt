@@ -1,0 +1,3 @@
+v26.15.0
+12.0.2
+zsh:1: command not found: yarn

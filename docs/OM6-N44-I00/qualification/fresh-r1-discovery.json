@@ -1,0 +1,88 @@
+{
+  "fixtureId": "842ed826-3c0e-4e70-816c-9c9f294a8d56",
+  "proposedLimits": {
+    "entries": 5000,
+    "depth": 48,
+    "noteBytes": 262144,
+    "aggregateBytes": 33554432,
+    "stateBytes": 1048576,
+    "cooperativeDeadlineMs": 5000
+  },
+  "typical": {
+    "name": "5000-files-x-4096-bytes",
+    "elapsedMs": 1279.906,
+    "result": "completed",
+    "entries": 5000,
+    "files": 5000,
+    "bytesRead": 20480000,
+    "serializedStateBytes": 340001
+  },
+  "entryBoundary": {
+    "name": "5001-files-with-entry-limit-5000",
+    "elapsedMs": 1237.632,
+    "result": "error",
+    "error": "Error: incomplete:entry-count"
+  },
+  "aggregateBoundary": {
+    "name": "129-files-x-262144-with-aggregate-limit-33554432",
+    "elapsedMs": 2.393,
+    "result": "error",
+    "error": "Error: incomplete:aggregate-bytes"
+  },
+  "stateBoundary": {
+    "name": "5000-files-with-state-limit-320000",
+    "elapsedMs": 1208.804,
+    "result": "error",
+    "error": "Error: incomplete:state-bytes"
+  },
+  "deadlineBoundary": {
+    "name": "zero-millisecond-cooperative-deadline",
+    "elapsedMs": 0.104,
+    "result": "error",
+    "error": "Error: incomplete:cooperative-deadline"
+  },
+  "sizeBoundary": {
+    "name": "single-file-1-byte-over-proposed-limit",
+    "elapsedMs": 0.401,
+    "result": "error",
+    "error": "Error: incomplete:note-size"
+  },
+  "exactSizeBoundary": {
+    "name": "single-file-exactly-at-proposed-limit",
+    "elapsedMs": 0.32,
+    "result": "completed",
+    "entries": 1,
+    "files": 1,
+    "bytesRead": 262144,
+    "serializedStateBytes": 69
+  },
+  "depthBoundary": {
+    "name": "depth-49-when-limit-48",
+    "elapsedMs": 1.19,
+    "result": "error",
+    "error": "Error: incomplete:depth"
+  },
+  "exactDepthBoundary": {
+    "name": "file-at-depth-48",
+    "elapsedMs": 1.155,
+    "result": "completed",
+    "entries": 49,
+    "files": 1,
+    "bytesRead": 1,
+    "serializedStateBytes": 163
+  },
+  "hardlinks": {
+    "samePathDeduplicates": true,
+    "distinctPathsSamePhysicalObject": true,
+    "linkCountA": 2,
+    "linkCountB": 2,
+    "unrelatedLinkCount": 1,
+    "proposedDisposition": "refuse only when affected managed note has nlink>1 or conflicting path ownership; unrelated files do not block"
+  },
+  "limitations": [
+    "single Linux Btrfs temp filesystem",
+    "serialized JSON state is a retained-size proxy, not process heap measurement",
+    "deadline is cooperative and cannot interrupt a blocked filesystem syscall",
+    "not a production or Obsidian filesystem qualification"
+  ]
+}

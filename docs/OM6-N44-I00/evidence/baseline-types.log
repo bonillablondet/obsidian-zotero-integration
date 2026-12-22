@@ -1,0 +1,2 @@
+npm notice run obsidian-sample-plugin@3.2.2 check-types
+npm notice run tsc --noemit

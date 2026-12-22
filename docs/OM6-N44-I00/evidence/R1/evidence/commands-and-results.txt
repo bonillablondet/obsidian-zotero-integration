@@ -1,0 +1,27 @@
+R1 reproducibility and results
+Working directory: /tmp/om6-n44-i00.rTlOsbRn
+
+Prior evidence verification (executed at start and completion):
+sha256sum -c SUPPLEMENT-SHA256SUMS
+PASS: all nine entries; manifest file SHA-256 13fdc9e30a08e1a4d966e66ec58c22fcd814576472847073f0aedb81a217964e
+
+Reference vectors:
+node R1/evidence/contract-reference.mjs > R1/evidence/contract-vectors.json
+node -e "const x=require('./R1/evidence/contract-vectors.json'); console.log(x.vectors.length, x.vectors.filter(v=>v.result!=='PASS'));"
+node --check R1/evidence/contract-reference.mjs
+Result: 40 vectors, zero failures; syntax check passed.
+
+Discovery experiment:
+node R1/evidence/discovery-bounds.mjs > R1/evidence/discovery-bounds.json
+Result: completed; see JSON output for measured elapsed values and each boundary disposition. Harness creates synthetic temporary files/directories and hard links only under an OS temporary directory, removes those fixtures in finally, uses no production records, and uses no network.
+
+Final preservation inspection:
+git -C /workspace/obsidian-zotero-integration rev-parse HEAD 'HEAD^{tree}'
+git -C /workspace/obsidian-zotero-integration status --porcelain=v1
+git -C /home/joel/G-Drive/JoelOS rev-parse HEAD 'HEAD^{tree}'
+git -C /home/joel/G-Drive/JoelOS status --porcelain=v1
+findmnt -T /workspace/obsidian-zotero-integration -no TARGET,FSTYPE,OPTIONS
+findmnt -T /workspace/obsidian-zotero-integration/node_modules -no TARGET,FSTYPE,OPTIONS
+findmnt -T /home/joel/G-Drive/JoelOS -no TARGET,FSTYPE,OPTIONS
+findmnt -T /tmp -no TARGET,FSTYPE,OPTIONS
+Result: identities match frozen assignment; Zotero status empty; JoelOS status matches prior preserved entries in preservation-and-environment.txt; canonical mounts remain read-only. No baseline qualification was repeated because no substantive discrepancy was found.

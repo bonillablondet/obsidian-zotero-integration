@@ -1,0 +1,83 @@
+{
+  "vectorSet": "R2-reconciliation-v1",
+  "count": 19,
+  "pass": [
+    {
+      "name": "shared-root-associations-preserved",
+      "result": "PASS"
+    },
+    {
+      "name": "disabled-association-does-not-remove-enabled-responsibility",
+      "result": "PASS"
+    },
+    {
+      "name": "retirement-refused-while-any-enabled-association-remains",
+      "result": "PASS"
+    },
+    {
+      "name": "retirement-evidence-bound-to-scope-observation-and-inventory",
+      "result": "PASS"
+    },
+    {
+      "name": "physical-component-chain-is-directly-represented",
+      "result": "PASS"
+    },
+    {
+      "name": "same-physical-chain-alias-deduplicates-observation-but-retains-logical-root",
+      "result": "PASS"
+    },
+    {
+      "name": "changed-terminal-component-invalidates-continuity",
+      "result": "PASS"
+    },
+    {
+      "name": "unavailable-physical-provider-is-incomplete-not-absent",
+      "result": "PASS"
+    },
+    {
+      "name": "admission-to-intent-binding-exact",
+      "result": "PASS"
+    },
+    {
+      "name": "stale-admission-evidence-rejected",
+      "result": "PASS"
+    },
+    {
+      "name": "ambiguous-admission-evidence-rejected",
+      "result": "PASS"
+    },
+    {
+      "name": "overlap-destinations-permitted-when-resolution-unique",
+      "result": "PASS"
+    },
+    {
+      "name": "conflicting-overlap-with-ambiguous-identity-refused",
+      "result": "PASS"
+    },
+    {
+      "name": "protected-storage-equality-and-overlap-refused-for-user-root",
+      "result": "PASS"
+    },
+    {
+      "name": "budget-defaults-valid",
+      "result": "PASS"
+    },
+    {
+      "name": "absolute-ceiling-exceeded-refuses-configuration",
+      "result": "PASS"
+    },
+    {
+      "name": "budget-exhaustion-means-incomplete-not-absence",
+      "result": "PASS"
+    },
+    {
+      "name": "cooperative-deadline-is-not-hard-interruption",
+      "result": "PASS"
+    },
+    {
+      "name": "cancellation-discards-partial-identity-conclusions",
+      "result": "PASS"
+    }
+  ],
+  "allPass": true
+}

@@ -1,0 +1,38 @@
+ZOTERO
+375c1979a2f98a26d7dfd76c1152ad9f55930ead
+60d9d2961831fe507f01dd2d2a8eb09d5717de1e
+# branch.oid 375c1979a2f98a26d7dfd76c1152ad9f55930ead
+# branch.head main
+# branch.upstream origin/main
+# branch.ab +0 -0
+JoelOS
+c0e4aa5ec0972eca0be83ede85a8edba52bc58c7
+10c6e359a4c94b4aa2e31a96f2149880500b2b22
+# branch.oid c0e4aa5ec0972eca0be83ede85a8edba52bc58c7
+# branch.head main
+# branch.upstream origin/main
+# branch.ab +0 -0
+1 .M N... 100644 100644 100644 00b2299928755e70d8bde12964f2b92b9de1a142 00b2299928755e70d8bde12964f2b92b9de1a142 000-Zettlekasten/Getting Things Done Method.md
+1 .M S..U 160000 160000 160000 c7639950c2197062c3fcd8388d261fda54439c42 c7639950c2197062c3fcd8388d261fda54439c42 100-Projects/P026-SodamOS
+1 .M N... 100644 100644 100644 8ee053d7c5c463bc894934d65a5eed8fc2c50eca 8ee053d7c5c463bc894934d65a5eed8fc2c50eca 300-References/Books/Building a Second Brain.md
+1 .M S.MU 160000 160000 160000 1d38a67243b0ce968a46666a94017a1c3edc2339 1d38a67243b0ce968a46666a94017a1c3edc2339 700-COFA
+1 .M N... 100644 100644 100644 c3a1bb32dbe5641e355053aff93b9aa1e215e666 c3a1bb32dbe5641e355053aff93b9aa1e215e666 Templates/COFA-Committee.md
+1 .M N... 100644 100644 100644 da98c119dc41cdfd30fa1e81b9dfd9095dce7f2a da98c119dc41cdfd30fa1e81b9dfd9095dce7f2a Templates/COFA-Council.md
+1 .M N... 100644 100644 100644 d57755ed35b65bc1b42664fdc15d4f7f1266d8ec d57755ed35b65bc1b42664fdc15d4f7f1266d8ec Templates/COFA-Project.md
+1 .D N... 100644 100644 000000 fa2777b572d2add53fd656eeacff471f4932b2c5 fa2777b572d2add53fd656eeacff471f4932b2c5 Templates/tests/zotero-import-review-candidate.test.js
+? Templates/Legislative-debate.md
+? Templates/Legislative-event.md
+? Templates/Legislative-motion.md
+MOUNTS
+TARGET FSTYPE OPTIONS
+/      btrfs  ro,nosuid,nodev,noatime,compress=zstd:3,ssd,space_cache=v2,subvolid=256,subvol=/@
+TARGET FSTYPE OPTIONS
+/      btrfs  ro,nosuid,nodev,noatime,compress=zstd:3,ssd,space_cache=v2,subvolid=256,subvol=/@
+TARGET FSTYPE OPTIONS
+/home  btrfs  ro,nosuid,nodev,noatime,compress=zstd:3,ssd,space_cache=v2,subvolid=258,subvol=/@home
+TARGET                    FSTYPE OPTIONS
+/tmp/om6-n44-i00.rTlOsbRn btrfs  rw,nosuid,nodev,noatime,compress=zstd:3,ssd,space_cache=v2,subvolid=261,subvol=/@tmp
+DEPENDENCIES
+device=33 inode=980850 mode=755 owner=joel:joel path=/workspace/obsidian-zotero-integration/node_modules
+device=57 inode=3153793 mode=777 owner=joel:joel path=/tmp/om6-n44-i00.rTlOsbRn/baseline/node_modules
+/workspace/obsidian-zotero-integration/node_modules
