@@ -1,5 +1,5 @@
-bd492ca5636f21a318c3304d68240065c40d481cffd2d2121943cc398bc5540b  ./CHECKPOINT.md
-392fe8389e4fe9340d83e515f3a3ad1e4401a429cad6d272ae7d1fc21c60113e  ./README.md
+e2d25b1eeb3fe357a7cc6fb7b09bd289d6d228c3e8b3ce1caadbcf0974115c1d  ./CHECKPOINT.md
+b697f79f85af71d513a896b372a5ae94ccccc1eda2056b1b1d8784f8386107c1  ./README.md
 4978aa6e19b6485ac0580ce645a3ae8e74a347b84b73084ad7a3ca5e69222f32  ./evidence/PERSISTENCE-SCOPE-SUPPLEMENT-R1.md
 36910f231a185d37dccfd5bd27d1cce0f8547122c3ff259fcd42e4430c7dd68f  ./evidence/PERSISTENCE-SCOPE-SUPPLEMENT-R2.md
 fcf2804c537578c9c4457047f130270501f933d726d0624997eaf98aff862df9  ./evidence/PERSISTENCE-SCOPE-SUPPLEMENT.md
@@ -129,9 +129,19 @@ f953acfa318df2cc66e9653b6c3256658bd1e1f4c2bec16d0bd963e91612e635  ./evidence/bas
 322d6018dacd15e776ed520e2dcae64d51929f4232df8c8c1f48805b62a2c392  ./evidence/scope-experiment.json
 86a65de7d740177a4277bfa852e6f0b7573b4848e86c4b9377fbe22805ef5d33  ./qualification/CP1-R1-CORRECTIVE-QUALIFICATION.md
 7fa211bc01c4ca7a09e43dd9cd0bd643d24c48bf0c14efcad8d233d37ff2dbf1  ./qualification/FRESH-QUALIFICATION.md
+ea29ebc28d65f98966bbb25e835250a27eaa248b415140efe8d2088aec74daaf  ./qualification/I00-C-D-CONSOLIDATED-CANDIDATE.md
+f90c8d98cc5979c9fd41f0b046c1338b3f1dfb8fd2d4f0c8dc2294ed1345ed27  ./qualification/I00-C-D-CORRECTION-VECTORS.json
+04d9dee2de694dc991ad1f8b94cbf17573b136b884e688e34c0144ade8e660c4  ./qualification/I00-C-D-CORRECTION-VECTORS.mjs
+e7ae182eed97a03f10eaa406b9b6acf9d2c5335c9bd27b9bf3b02a75f9a1c1a8  ./qualification/I00-C-D-EVIDENCE.json
+aba46aa6b99076f401e7dfebd88ec41fef62cccb9e9e332342edab2e89a9e217  ./qualification/I00-C-D-REGRESSION.md
 9977e70e777bebd4462f9e6e5188eb75e6430e138642e01b6b4a615f88dc6d0a  ./qualification/fresh-persistence-vectors.json
 43beb7fadc1cf4c2bf1dba6648cb22930aaff537af6fcd5c6077a71a5aa3e9b8  ./qualification/fresh-r1-contract-vectors.json
 a46995cf071bd788864d4933d4d0a0629158e2f2db9363814f042d7e9adddab6  ./qualification/fresh-r1-discovery.json
 e34ef99e780aebbd3d3db42616b8f672e8323cd8beec3213fe044949947afb38  ./qualification/fresh-r2-capacity.json
 d174fe647ba7600de6043d7a282b63810b9305d4ecbeda33a370a65149e818f1  ./qualification/fresh-r2-reconciliation-vectors.json
 f1abd550a2733f43e44bcb5e62187237ea8a50ea777f3be54e9f8bf0ae21f126  ./qualification/fresh-scope-experiment.json
+216e453ced4fd03fe33eb9f76e59cd9023d49be2c71c7adcaa3043125cb094be  ./qualification/superseded/CANONICAL-SHA256SUMS-before-review-corrections
+1be25716f17308d59b8dd556a161ec845837badcccaf8d6e0e41031317fd2e3f  ./qualification/superseded/I00-C-D-CONSOLIDATED-CANDIDATE-2026-12-22-before-review-corrections.md
+106c5fe4c2faaef126038ef13b28f4252336ebc41ea66f39862430a269b63524  ./qualification/superseded/I00-C-D-EVIDENCE-2026-12-22-before-review-corrections.json
+8d0289c225306879dddef084358d51707247be2f0806b5870c0e7cdfbadb91a1  ./qualification/superseded/I00-C-D-REGRESSION-2026-12-22-before-review-corrections.md
+cbd339454309c4032b587d529d78fd6fcb0763db2425fd0d55e3123456af7b73  ./qualification/superseded/README.md

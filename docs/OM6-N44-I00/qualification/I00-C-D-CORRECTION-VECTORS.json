@@ -1,0 +1,229 @@
+{
+  "schema": "i00-c-d-correction-vectors.v1",
+  "canonicalization": {
+    "unicodeUtf16OrderInput": {
+      "": 1,
+      "𐀀": 2
+    },
+    "unicodeUtf16OrderCanonical": "{\"𐀀\":2,\"\":1}",
+    "materialDomain": "org.obsidian-zotero-integration.reconciliation.material.v1\n",
+    "materialCanonical": "{\"dependencies\":[],\"schema\":\"material.v1\",\"source\":\"bytes-1\"}",
+    "materialDigest": "4606d03b7df59814131c827abfd53a95a099a38ecc9a243e09918235f715c643",
+    "invalidNumbers": [
+      {
+        "label": "negative zero",
+        "rejected": true,
+        "reason": "invalid integer"
+      },
+      {
+        "label": "unsafe integer",
+        "rejected": true,
+        "reason": "invalid integer"
+      },
+      {
+        "label": "fraction",
+        "rejected": true,
+        "reason": "invalid integer"
+      },
+      {
+        "label": "BigInt UInt64",
+        "rejected": true,
+        "reason": "unsupported value"
+      },
+      {
+        "label": "exponent integer spelling",
+        "rejected": true,
+        "reason": "noncanonical bytes"
+      },
+      {
+        "label": "negative-zero spelling",
+        "rejected": true,
+        "reason": "invalid integer"
+      },
+      {
+        "label": "fractional spelling",
+        "rejected": true,
+        "reason": "noncanonical bytes"
+      },
+      {
+        "label": "leading-zero spelling",
+        "rejected": true,
+        "reason": "Unexpected number in JSON at position 1 (line 1 column 2)"
+      },
+      {
+        "label": "whitespace spelling",
+        "rejected": true,
+        "reason": "noncanonical bytes"
+      }
+    ],
+    "maxSafeUIntAccepted": "9007199254740991"
+  },
+  "forwardBindings": {
+    "dependencyOrder": [
+      "plan",
+      "r2Admission",
+      "scopeState",
+      "material",
+      "rendered",
+      "finalized",
+      "effects",
+      "presentation",
+      "review",
+      "authorization",
+      "freshAdmission",
+      "r2Intent",
+      "durableIntentBinding"
+    ],
+    "reviewDigest": "d8a46e14a57f096dccfbe0a84e51a39dba24d04a694c4a9964c5e6326f4415ca",
+    "authorizationDigest": "17404a5d853329c847e537f19c2dc78393d6a094a966d893c3cdc3e0122af988",
+    "freshAdmissionBindingDigest": "01a6b78f69056886b246c2413bc7b45960c205aa999330a16fc00b453a8505e9",
+    "durableIntentBindingDigest": "5a937a806afa8d3b7fa6016a0366e94a5608e3b7293f842369f30948403838fc",
+    "timestampOnlyRefresh": {
+      "reviewedScopeStateDigest": "6d242a8aa4f0e27cc317d8461fb9967713363bbc4697aaca0b8bad3565d55f5f",
+      "refreshedScopeStateDigest": "6d242a8aa4f0e27cc317d8461fb9967713363bbc4697aaca0b8bad3565d55f5f",
+      "reviewUnchanged": true,
+      "authorizationUnchanged": true,
+      "planDigest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "refreshedPlanDigest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "freshAdmissionBindingDigest": "01a6b78f69056886b246c2413bc7b45960c205aa999330a16fc00b453a8505e9",
+      "refreshedAdmissionBindingDigest": "4649014de02814547061dfd8a944a8f3759e248f111cda421a5df4c6e5ad6fff",
+      "admissionBindingChangesForFreshRecord": true
+    },
+    "physicalChange": {
+      "reviewedScopeStateDigest": "6d242a8aa4f0e27cc317d8461fb9967713363bbc4697aaca0b8bad3565d55f5f",
+      "changedStateDigest": "fc866b26067e11b436746e6f2d2b2d6182a57567ba7306cbf565e1720da8e024",
+      "requiresNewReview": true
+    },
+    "presentationChange": {
+      "presentationDigest": "8d7904ef0ab8d46c904cdd51a33d00f5de2074c8ffbf569236c4e85d571c1ddc",
+      "changedPresentation": "326fdc3366bfc26c8654f84fc4d76993cc7d5f2b70749e31d368338616b9d8d2",
+      "requiresNewReview": true
+    },
+    "noCircularFields": [
+      "review.v1 preimage excludes authorization/admission/intent",
+      "authorization.v1 depends only on review",
+      "review-admission.v1 depends on review+authorization+R2 admission",
+      "review-intent.v1 is terminal and is not embedded in prior records"
+    ]
+  },
+  "d9": {
+    "payloadLengths": [
+      {
+        "bytes": 0,
+        "unpaddedBase64urlBytes": 0
+      },
+      {
+        "bytes": 1,
+        "unpaddedBase64urlBytes": 2
+      },
+      {
+        "bytes": 2,
+        "unpaddedBase64urlBytes": 3
+      },
+      {
+        "bytes": 3,
+        "unpaddedBase64urlBytes": 4
+      },
+      {
+        "bytes": 4,
+        "unpaddedBase64urlBytes": 6
+      },
+      {
+        "bytes": 16777216,
+        "unpaddedBase64urlBytes": 22369622
+      },
+      {
+        "bytes": 20971520,
+        "unpaddedBase64urlBytes": 27962027
+      }
+    ],
+    "caps": {
+      "singleAssetBytes": 16777216,
+      "effectiveAggregateBytes": 20971520,
+      "intentBytes": 33554432,
+      "historyBytes": 67108864,
+      "effects": 128,
+      "maxRecords": 645,
+      "retainedRecoveryBytes": 268435456,
+      "recoveryPassBytes": 268435456,
+      "peakReservationBytesIncludingMargin": 201326592
+    },
+    "effectivePayloadRule": "min(configuredRawCap,20MiB,floor((intentCap-exactNonPayloadEncodedBytes)*3/4)); then serialize full canonical intent and refuse if over cap",
+    "boundaryCases": [
+      {
+        "label": "one-byte payload base64url",
+        "bytes": 1,
+        "encoded": 2,
+        "acceptedByEncodedBound": true
+      },
+      {
+        "label": "20 MiB aggregate raw payload",
+        "bytes": 20971520,
+        "encoded": 27962027,
+        "acceptedOnlyIfOtherIntentBytesFit": true
+      },
+      {
+        "label": "20 MiB effective payload plus one byte",
+        "bytes": 20971521,
+        "accepted": false
+      },
+      {
+        "label": "16 MiB individual asset",
+        "bytes": 16777216,
+        "accepted": true
+      },
+      {
+        "label": "16 MiB individual asset plus one byte",
+        "bytes": 16777217,
+        "accepted": false
+      },
+      {
+        "label": "record at exact cap",
+        "bytes": 41943040,
+        "accepted": true
+      },
+      {
+        "label": "record cap plus one byte",
+        "bytes": 41943041,
+        "accepted": false
+      },
+      {
+        "label": "history at exact cap",
+        "bytes": 67108864,
+        "accepted": true
+      },
+      {
+        "label": "history cap plus one byte",
+        "bytes": 67108865,
+        "accepted": false
+      },
+      {
+        "label": "recovery retained cap",
+        "bytes": 268435456,
+        "newMutation": false,
+        "recoveryPassCanInventoryCompleteSet": true
+      },
+      {
+        "label": "retained recovery cap plus one byte",
+        "bytes": 268435457,
+        "newMutation": false,
+        "evidencePreserved": true
+      },
+      {
+        "label": "peak cap includes margin",
+        "bytes": 201326592,
+        "accepted": true
+      },
+      {
+        "label": "peak cap plus one byte",
+        "bytes": 201326593,
+        "accepted": false
+      },
+      {
+        "label": "provider cannot reserve capacity atomically",
+        "accepted": false,
+        "reason": "refuse before durable intent"
+      }
+    ]
+  }
+}

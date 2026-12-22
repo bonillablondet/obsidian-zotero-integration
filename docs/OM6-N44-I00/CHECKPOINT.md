@@ -6,7 +6,7 @@ Date: 2026-12-22. Candidate status: ready for operator review; not staged, commi
 
 Accepted: I00-A `PASS_BOUNDED`; I00-B `PASS_BOUNDED`; operator decisions D1–D14; qualifications Q-B01–Q-B04. I00 remains open. E01–E04 remain implementation-dependent and open. I01–I11 remain unauthorized. No successor implementation or production data operation is represented here.
 
-D1–D8 and D10–D14 are recorded in the retained R2 decision table. D9 remains outstanding for integrated resource dependencies: journal payload and aggregate durable-storage limits are deferred to I00-C/I00-D. Exact R2 schemas, defaults/ceilings, v2 interpretation, retirement policy, protected-storage relationships, and scope/effects binding are preserved in the R2 supplement. I02 owns journal schemas and historical interpretation; I03 owns composed generalized persistence; I09 owns integrated qualification. Correct R04b qualification responsibility remains I05 renderer-side frozen-contract binding and I06 actual finalized payload/effect binding. No prerequisite specification implies production implementation completion.
+D1–D8 and D10–D14 are recorded in the retained R2 decision table. The corrected consolidated I00-C/D candidate at `qualification/I00-C-D-CONSOLIDATED-CANDIDATE.md` resolves R01, R02, D9, R04a, R03, R04b, R05 and picker contracts in dependency order. The prior candidate, evidence, regression record and prior manifest are preserved byte-for-byte under `qualification/superseded/`; they are non-normative. D9 now reconciles unpadded base64url, complete transition history, effective payload ceilings and refusal when atomic capacity reservation is unsupported. R01 distinguishes instrumented logical budgets and V8 heap thresholds from total memory containment; same-thread rendering remains prohibited. R04b uses forward-only separate bindings and an explicit journal intent v4 for new reviewed operations while retaining v3 history unchanged. Actual Obsidian and storage-provider behavior remain unqualified. I02 owns journal schemas and historical interpretation; I03 owns composed generalized persistence; I09 owns integrated qualification. Correct R04b qualification responsibility remains I05 renderer-side frozen-contract binding and I06 actual finalized payload/effect binding. No prerequisite specification implies production implementation completion.
 
 ## Source identity and integrity
 
@@ -40,9 +40,10 @@ No JoelOS edit is included. The governing operations master, roadmap master, con
 
 ## Outstanding qualifications
 
-- D9 integrated resource dependencies remain outstanding.
+- Corrected I00-C/D disposition is recommended `PASS_BOUNDED`, subject to integrated operator acceptance and the explicit host/storage limitations in the candidate.
+- D9 is specified as a numerical candidate in the consolidated I00-C/D record; implementation-boundary and actual-storage qualification remain downstream obligations.
 - E01–E04 remain open and implementation-dependent.
-- I00 remains open; I00-C and I00-D were not investigated or authorized.
+- I00 remains open pending integrated review and explicit operator acceptance. I00-C/I00-D source-backed prerequisite qualification was performed under this authorization; implementation qualification remains future work.
 - I01–I11, N4.5, N5, and N6 remain outside this authorization.
 - Historical v2 corpus behavior, protected-storage retirement, supported platform identity providers, host behavior, and integrated composed qualification still require their assigned downstream work.
 - Fresh checkpoint qualification commands and results are recorded in `qualification/FRESH-QUALIFICATION.md`.

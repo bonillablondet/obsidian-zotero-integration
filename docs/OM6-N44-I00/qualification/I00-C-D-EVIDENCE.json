@@ -1,0 +1,65 @@
+{
+  "schema": "om6-n44-i00-c-d-evidence.v1",
+  "date": "2026-12-22",
+  "repository": {
+    "path": "/workspace/obsidian-zotero-integration",
+    "remote": "git@github.com:bonillablondet/obsidian-zotero-integration.git",
+    "branch": "main",
+    "commit": "a0c3b8e4660e3029bb89993682ed8dfd94c4938b",
+    "initialWorktree": "clean"
+  },
+  "joelos": {
+    "path": "/home/joel/G-Drive/JoelOS",
+    "remote": "git@github.com:bonillablondet/joelos.git",
+    "branch": "main",
+    "commit": "d426fcfb1088ed2d48f96e0bcfd4cea7ab6425b2",
+    "tree": "7e09fc27109505059437ef6400f85aeb93dddb90",
+    "access": "read-only; pre-existing changes preserved"
+  },
+  "manifestChecks": {
+    "canonicalCheckpointSha256": "581ec133aaac477e281bc7c676d8f37762d9f81691746543a2330478ef6156e7",
+    "r2EvidenceManifestSha256": "965ed4abf20551f26a3af158361e9a10bae28f57e9c99cf2aed8d0313ba627a8",
+    "originalManifests": "all passed sha256sum -c from their manifest directory"
+  },
+  "environment": { "node": "v26.15.0", "npm": "12.0.2", "platform": "linux", "arch": "x64", "dependencies": "existing; no install or upgrade" },
+  "commands": [
+    { "command": "npm run test -- --runInBand", "exit": 1, "result": "7 suites, 6 passed and 1 failed; 156 tests, 155 passed and 1 inherited failure at src/bbt/tests/template.env.test.ts:292" },
+    { "command": "npm run check-types", "exit": 0, "result": "passed" },
+    { "command": "npm run lint", "exit": 0, "result": "passed" },
+    { "command": "npm run build", "exit": 0, "result": "passed; baseline main.js restored byte-identically after build" }
+  ],
+  "sourceInspection": [
+    "src/bbt/template.env.ts: Nunjucks Environment, autoescape false, mutable setAttribute filter, dynamic Obsidian loader, renderString callback; no worker/process boundary",
+    "src/bbt/template.helpers.ts: regex legacy annotation-region extraction and template loading",
+    "src/bbt/cayw.ts: CAYW wire request, JSON parsing, citekey coercion, null/empty conflation",
+    "src/bbt/jsonRPC.ts: native item retrieval boundary"
+  ],
+  "boundedExperiments": [
+    {
+      "command": "node --input-type=module -e 'import { Worker } from \"node:worker_threads\"; const w=new Worker(\"while (true) {}\", {eval:true,resourceLimits:{maxOldGenerationSizeMb:16}}); await new Promise(r=>setTimeout(r,50)); const t=Date.now(); const exitCode=await w.terminate(); console.log(JSON.stringify({experiment:\"isolated synchronous infinite loop worker termination\",node:process.version,terminationElapsedMs:Date.now()-t,exitCode,scope:\"Node worker_threads only; not Obsidian/Electron renderer qualification\"}));'",
+      "input": "Disposable Node worker running a synchronous infinite loop; 16 MiB old-generation resource limit",
+      "result": { "node": "v26.15.0", "terminationElapsedMs": 1, "exitCode": 1 },
+      "limitation": "Demonstrates node:worker_threads termination only; no Obsidian/Electron renderer, Nunjucks bundle, or host memory behavior qualified"
+    }
+  ],
+  "reviewCorrections": {
+    "supersededCandidateSha256": "1be25716f17308d59b8dd556a161ec845837badcccaf8d6e0e41031317fd2e3f",
+    "supersededEvidenceSha256": "106c5fe4c2faaef126038ef13b28f4252336ebc41ea66f39862430a269b63524",
+    "correctionVectorScript": "qualification/I00-C-D-CORRECTION-VECTORS.mjs",
+    "correctionVectorOutput": "qualification/I00-C-D-CORRECTION-VECTORS.json",
+    "correctionVectors": "node --check and execution passed; outputs cover canonical UTF-16 order/safe integers, forward digest graph, timestamp-only refresh, material invalidation, unpadded base64url and D9 boundaries"
+  },
+  "limitations": [
+    "No live Zotero, Obsidian host, production vault, managed record, or recovery storage access",
+    "No enforced interruption or memory isolation demonstrated",
+    "No production implementation behavior or actual-host qualification claimed",
+    "Remote ls-remote verification unavailable because local SSH config ownership was rejected"
+  ],
+  "integrity": {
+    "mainJsSha256": "75a8fc5fdce1454569b0ae5585fc0bfce61baf197c7b36d7645c71b09f34c6ec",
+    "packageJsonSha256": "32cf3d750b4e9a17042912bc1c11c05811a78cd01488c6bf94961b81ab46c1d3",
+    "yarnLockSha256": "6e5933842ef376b232a3b63d64c2b4191df80941217d6679c53550ed55186752",
+    "buildConfigSha256": "221e35d673e41d839cd8def640c27500bcaf10124e7feb7aeee7604b63b928c9",
+    "productionSourceAndDeclarations": "git diff empty"
+  }
+}

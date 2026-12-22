@@ -16,10 +16,10 @@ The complete accepted candidate schema and R2 reconciliation are preserved verba
 - Discovery capacity defaults and ceilings are the R2 values in section 5. They remain candidate bounds requiring downstream qualification.
 - Historical v2 remains frozen and is interpreted only from its original evidence; no rewrite or migration is authorized.
 - Discovery responsibility, retirement, protected-storage relationships, and scope/effects binding follow R2 sections 3–5.
-- D9 integrated resource dependencies remain unresolved: journal payload and aggregate durable-storage limits are deferred to I00-C/I00-D.
+- The corrected consolidated I00-C/D candidate specifies D9 encoded-storage caps, forward-only R04b bindings and canonical R04a serialization, and records R01–R05 and picker contracts. I00 remains open pending integrated acceptance.
 - E01–E04 remain open. The accepted prerequisite specification is not completed production implementation.
 
-Acceptance qualifications Q-B01–Q-B04, I00-A/I00-B dispositions, and decision traceability are documented in the final checkpoint record below. This custody integration does not reopen I00-C/I00-D or authorize them.
+Acceptance qualifications Q-B01–Q-B04, I00-A/I00-B dispositions, and decision traceability are documented in the checkpoint. I00-C/D source-backed qualification is recorded in `qualification/I00-C-D-CONSOLIDATED-CANDIDATE.md`; it does not discharge E01–E04 or authorize implementation increments.
 
 ## Reproduction from the canonical repository
 
