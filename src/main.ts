@@ -24,6 +24,7 @@ import {
   ExportFormat,
   ZoteroConnectorSettings,
 } from './types';
+import { buildPolicySnapshot, canonicalVaultPath, loadSettingsWithMigration, PhysicalIdentityEvidence, PolicySnapshot, validateConfiguration } from './reconciliation/policy';
 
 const commandPrefix = 'obsidian-zotero-desktop-connector:';
 const citationCommandIDPrefix = 'zdc-';
@@ -282,17 +283,31 @@ export default class ZoteroConnector extends Plugin {
   }
 
   async loadSettings() {
-    const loadedSettings = await this.loadData();
-
-    this.settings = {
-      ...DEFAULT_SETTINGS,
-      ...loadedSettings,
-    };
+    const migrated = await loadSettingsWithMigration(() => this.loadData(), (value) => this.saveData(value), DEFAULT_SETTINGS);
+    this.settings = migrated.settings;
   }
 
   async saveSettings() {
+    if (this.settings.configuration) {
+      const validation = validateConfiguration(this.settings.configuration);
+      if (validation.status === 'invalid') throw new Error(`Configuration save refused: ${validation.diagnostics.join('; ')}`);
+    }
     this.emitter.trigger('settingsUpdated');
     await this.saveData(this.settings);
+  }
+
+  /** I01 policy entry point. Physical qualification remains a required downstream provider boundary. */
+  getPolicySnapshot(): PolicySnapshot {
+    const configPath = this.app.vault.configDir;
+    const pluginPath = this.manifest.dir;
+    const protectedStorage = configPath && pluginPath && canonicalVaultPath(configPath) && canonicalVaultPath(pluginPath) && pluginPath.startsWith(`${configPath}/`) ? {
+      configPath,
+      pluginPath,
+      recoveryPath: `${pluginPath}/.zdc/recovery`,
+      stagingPath: `${pluginPath}/.zdc/staging`,
+      physical: [] as PhysicalIdentityEvidence[],
+    } : null;
+    return buildPolicySnapshot(this.settings.configuration, protectedStorage);
   }
 
   deactivateDataExplorer() {

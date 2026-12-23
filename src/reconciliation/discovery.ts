@@ -1,14 +1,36 @@
 import { ExistingNote, RepositorySnapshot } from './types';
+import { PhysicalIdentityEvidence } from './policy';
 
 export interface ReadonlyVaultFile {
   path: string;
   kind: 'file' | 'directory';
   fileHandle?: unknown;
+  /** A no-follow size observation supplied by the selected vault adapter when available. */
+  byteLength?: number;
+  physical?: PhysicalIdentityEvidence;
+  linkCount?: number;
+}
+
+export interface ScopedEnumerationLimits {
+  maxEntries: number;
+  maxDepth: number;
+  deadlineMs: number;
+}
+
+export interface ScopedEnumerationResult {
+  status: 'complete' | 'incomplete' | 'unsupported';
+  entriesVisited: number;
+  errors: string[];
+  unavailable: string[];
 }
 
 export interface ReadonlyVaultReader {
   getAllLoadedFiles(): ReadonlyVaultFile[];
+  /** Optional bounded streaming traversal. Absence means acquisition is unsupported for authoritative discovery. */
+  enumerateInScope?(roots: string[], limits: ScopedEnumerationLimits, visit: (entry: ReadonlyVaultFile) => Promise<boolean>): Promise<ScopedEnumerationResult>;
   cachedRead(file: unknown): Promise<string>;
+  /** Provider-enforced bounded read. Required for authoritative shared discovery. */
+  cachedReadBounded?(file: unknown, maxBytes: number): Promise<{ content: string; bytesRead: number }>;
   readBinary?(file: unknown): Promise<ArrayBuffer | Uint8Array>;
 }
 

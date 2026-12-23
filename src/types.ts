@@ -71,6 +71,8 @@ export interface RenderCiteTemplateParams {
 }
 
 export interface ZoteroConnectorSettings {
+  /** Versioned policy is added by the conservative migration adapter. */
+  configuration?: import('./reconciliation/policy').VersionedConfiguration;
   citeFormats: CitationFormat[];
   citeSuggestTemplate?: string;
   database: Database;

@@ -1,0 +1,7 @@
+2e6d8d0915e60c3e8b5fdbc703eb7ce9d1bfeaa11456c4137b0822c6d646b228  ../../src/main.ts
+7a61ecd91f025061dda77c91233418c0a37585f8ec965e0a7f9ec977c43b223d  ../../src/types.ts
+a011bc94d045ead84f2c39483558cb28c1e4a38915197e67719a69ca950450d5  ../../src/reconciliation/discovery.ts
+bd5954641d0a4d3bca3d47c9baa9d577cf1239e0d1e1062d961637ffd9dc717d  ../../src/reconciliation/policy.ts
+29046b0c8e1cfddc9fc9b6716f6674f92227b2e1a6b00227c436b5018a398e44  ../../src/reconciliation/sharedDiscovery.ts
+fd4eca725e8363ce146e4fe5ad551205d2023d9c8f5b7daf6f48702c1e1b43d1  ../../src/reconciliation/tests/policy.test.ts
+a47a562e82f0a1429e09c9f50bc8640c49de1de58ec64022f758806ef693a2cb  I01-IMPLEMENTATION-CANDIDATE.md
